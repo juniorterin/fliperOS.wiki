@@ -1,21 +1,21 @@
 **[FliperOS](Home)**
 
-Para usar
+Using it
 
-- [Instalar](Instalar)
-- [Sistema instalado](Sistema-instalado)
+- [Install](Install)
+- [Installed system](Installed-system)
 - [Frontends](Frontends)
-- [Emuladores](Emuladores)
+- [Emulators](Emulators)
 - [Fightcade 2](Fightcade-2)
-- [ROMs, BIOS e arte](ROMs)
+- [ROMs, BIOS and artwork](ROMs)
 - [Scraper](Scraper)
-- [Controles](Controles)
-- [Desktop e tema](Desktop)
-- [Latência](Latency)
+- [Controls](Controls)
+- [Desktop and theme](Desktop)
+- [Latency](Latency)
 
-Para mexer
+Hacking on it
 
-- [Kernel 15 kHz](Kernel-15-kHz)
-- [Build e testes](Build-e-testes)
-- [Arquitetura](Arquitetura)
-- [Fontes](Fontes)
+- [15 kHz kernel](Kernel-15-kHz)
+- [Build and tests](Build-and-tests)
+- [Architecture](Architecture)
+- [Sources](Sources)

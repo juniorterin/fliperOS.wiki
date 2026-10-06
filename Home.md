@@ -1,31 +1,31 @@
-**FliperOS** é um Ubuntu 24.04 (amd64) para gabinetes de fliperama com monitor CRT, no estilo do GroovyArcade: **kernel 15 kHz** (kernel.org 6.18 LTS + patches D0023R, os mesmos do `linux-15khz` do GroovyArcade), Switchres, emuladores e frontends prontos, e um menu de configuração feito para a tela do tubo.
+**FliperOS** is Ubuntu 24.04 (amd64) for arcade cabinets with a CRT monitor, in the style of GroovyArcade: a **15 kHz kernel** (kernel.org 6.18 LTS + the D0023R patches, the same as GroovyArcade's `linux-15khz`), Switchres, emulators and frontends ready to play, and a setup menu made for the tube's screen.
 
-A mídia é **só de instalação** e segue o fluxo do GroovyArcade: menu de boot com a faixa de frequência, teste das saídas de vídeo com voz, *Testing Results*, menu **FliperOS Setup** e instalação no HD/SSD. No sistema instalado, o mesmo programa vira o menu de configuração que aparece quando o frontend fecha. As telas são do **`fliperos-setup`**, em Bash com [Gum](https://github.com/charmbracelet/gum), tema **Dracula** e textos em inglês, pensadas para **640x480i**: 80x30 caracteres, nada animado nem piscando.
+The media is **installation-only** and follows the GroovyArcade flow: a boot menu with the frequency range, a spoken test of the video outputs, *Testing Results*, the **FliperOS Setup** menu and installation to the HD/SSD. On the installed system the same program becomes the setup menu that appears when the frontend closes. The screens belong to **`fliperos-setup`**, written in Bash with [Gum](https://github.com/charmbracelet/gum), with the **Dracula** theme and English text, designed for **640x480i**: 80x30 characters, nothing animated or blinking.
 
-> Em desenvolvimento: a 0.7 é testada em VM (QEMU) e num gabinete com CRT de 15 kHz.
+> In development: 0.7 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT.
 
-## Para usar
+## Using it
 
-| Página | O que tem |
+| Page | What it covers |
 | --- | --- |
-| [Instalar](Instalar) | Gravar a mídia, o menu de boot, o teste das saídas de vídeo, instalar no HD/SSD, o Recovery Mode |
-| [Sistema instalado](Sistema-instalado) | O boot, o launcher padrão, o menu do Setup item por item (vídeo, áudio, rede, debug, atualização) |
-| [Frontends](Frontends) | Escolher o frontend do boot, os temas de 240p do EmulationStation e do Pegasus, o repositório APT |
-| [Emuladores](Emuladores) | Cada emulador, em que modo de vídeo abre, GroovyMAME, RetroArch, rodar um programa em 640x240, laserdisc, Model 2, Steam e GOG |
-| [Fightcade 2](Fightcade-2) | Partidas online: download pelo Setup, ROMs, os modos da sala e das partidas, teclas |
-| [ROMs, BIOS e arte](ROMs) | As pastas de `~` (`roms`, `bios`, `media`, `config`), o MAME ROM Cleaner, o CHD Cleaner, os jogos livres |
-| [Scraper](Scraper) | Capas, screenshots, logos, vídeos e textos dos jogos, para todos os frontends |
-| [Controles](Controles) | Botões de cada jogador, pistola e volante, porta paralela, quirks USB, como o SDL vê cada controle |
-| [Desktop e tema](Desktop) | O LXDE, os programas do menu, a troca de resolução, o tema Dracula |
-| [Latência](Latency) | Os modos Standard e Low latency, o que cada ajuste faz, hardware recomendado, como medir |
+| [Install](Install) | Writing the media, the boot menu, the video output test, installing to the HD/SSD, Recovery Mode |
+| [Installed system](Installed-system) | The boot, the default launcher, the Setup menu item by item (video, audio, network, debug, update) |
+| [Frontends](Frontends) | Choosing the boot frontend, the 240p themes for EmulationStation and Pegasus, the APT repository |
+| [Emulators](Emulators) | Each emulator and the video mode it opens in, GroovyMAME, RetroArch, running a program at 640x240, laserdisc, Model 2, Steam and GOG |
+| [Fightcade 2](Fightcade-2) | Online matches: download through the Setup, ROMs, the lobby and match modes, keys |
+| [ROMs, BIOS and artwork](ROMs) | The folders in `~` (`roms`, `bios`, `media`, `config`), the MAME ROM Cleaner, the CHD Cleaner, the free games |
+| [Scraper](Scraper) | Covers, screenshots, logos, videos and descriptions of the games, for every frontend |
+| [Controls](Controls) | Each player's buttons, light gun and wheel, parallel port, USB quirks, how SDL sees each controller |
+| [Desktop and theme](Desktop) | LXDE, the programs in the menu, changing the resolution, the Dracula theme |
+| [Latency](Latency) | The Standard and Low latency modes, what each tweak does, recommended hardware, how to measure |
 
-## Para mexer
+## Hacking on it
 
-| Página | O que tem |
+| Page | What it covers |
 | --- | --- |
-| [Kernel 15 kHz](Kernel-15-kHz) | O kernel e os patches |
-| [Build e testes](Build-e-testes) | Gerar a ISO em Docker, as opções do build, a auditoria da ISO, publicar o release, os testes, atualizar um gabinete pela rede |
-| [Arquitetura](Arquitetura) | Como o `fliperos-setup` é organizado, os outros componentes (splash, rede, diagnóstico) e o que é cada arquivo do repositório |
-| [Fontes](Fontes) | De onde veio cada parte: GroovyArcade, Switchres e os demais projetos consultados |
+| [15 kHz kernel](Kernel-15-kHz) | The kernel and the patches |
+| [Build and tests](Build-and-tests) | Building the ISO in Docker, the build options, the ISO audit, publishing the release, the tests, updating a cabinet over the network |
+| [Architecture](Architecture) | How `fliperos-setup` is organized, the other components (splash, network, diagnostics) and what each file in the repository is |
+| [Sources](Sources) | Where each part came from: GroovyArcade, Switchres and the other projects consulted |
 
-As páginas desta wiki são mantidas no repositório, em [`docs/wiki`](https://github.com/juniorterin/fliperOS/tree/main/docs/wiki), e publicadas aqui pelo `tools/wiki-publish.sh`: para corrigir uma página, mude o arquivo de lá.
+The pages of this wiki are kept in the repository, in [`docs/wiki`](https://github.com/juniorterin/fliperOS/tree/main/docs/wiki), and published here by `tools/wiki-publish.sh`: to fix a page, change the file there.
