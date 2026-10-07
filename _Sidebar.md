@@ -9,6 +9,7 @@ Using it
 - [Fightcade 2](Fightcade-2)
 - [ROMs, BIOS and artwork](ROMs)
 - [Scraper](Scraper)
+- [Adding games](Adding-games)
 - [Controls](Controls)
 - [Desktop and theme](Desktop)
 - [Latency](Latency)
