@@ -2,7 +2,7 @@
 
 The media is **installation-only** and follows the GroovyArcade flow: a boot menu with the frequency range, a spoken test of the video outputs, *Testing Results*, the **FliperOS Setup** menu and installation to the HD/SSD. On the installed system the same program becomes the setup menu that appears when the frontend closes. The screens belong to **`fliperos-setup`**, written in Bash with [Gum](https://github.com/charmbracelet/gum), with the **Dracula** theme and English text, designed for **640x480i**: 80x30 characters, nothing animated or blinking.
 
-> In development: 0.8.1 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT.
+> In development: 0.8.2 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT.
 
 ## Using it
 
@@ -12,7 +12,7 @@ The media is **installation-only** and follows the GroovyArcade flow: a boot men
 | [Installed system](Installed-system) | The boot, the default launcher, the Setup menu item by item (video, audio, network, debug, update) |
 | [Frontends](Frontends) | Choosing the boot frontend, the 240p themes for EmulationStation and Pegasus, the APT repository |
 | [Emulators](Emulators) | Each emulator and the video mode it opens in, GroovyMAME, RetroArch, running a program at 640x240, laserdisc, Model 2, Steam and GOG |
-| [Fightcade 2](Fightcade-2) | Online matches: download through the Setup, ROMs, the lobby and match modes, keys |
+| [Fightcade 2](Fightcade-2) | Online matches: download through the Setup, ROMs, the lobby, matches in each game's native resolution, keys |
 | [ROMs, BIOS and artwork](ROMs) | The folders in `~` (`roms`, `bios`, `media`, `config`), the MAME ROM Cleaner, the CHD Cleaner, the free games |
 | [Scraper](Scraper) | Covers, screenshots, logos, videos and descriptions of the games, for every frontend |
 | [Adding games](Adding-games) | Step by step: games, real names and artwork in Attract-Mode Plus and ES-DE, emulator command lines in KMS or X11, adding a new emulator |
