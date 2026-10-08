@@ -13,6 +13,7 @@ Using it
 - [Controls](Controls)
 - [Desktop and theme](Desktop)
 - [Latency](Latency)
+- [Multiple monitors](Multiple-Monitors)
 
 Hacking on it
 
