@@ -14,6 +14,7 @@ Using it
 - [Desktop and theme](Desktop)
 - [Latency](Latency)
 - [Multiple monitors](Multiple-Monitors)
+- [DIY hardware](DIY-hardware)
 
 Hacking on it
 
