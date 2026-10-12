@@ -5,6 +5,7 @@ Using it
 - [Install](Install)
 - [Installed system](Installed-system)
 - [Frontends](Frontends)
+- [Scoreboard games](Scoreboard-games)
 - [Emulators](Emulators)
 - [Fightcade 2](Fightcade-2)
 - [ROMs, BIOS and artwork](ROMs)
