@@ -4,6 +4,7 @@ Using it
 
 - [Install](Install)
 - [Installed system](Installed-system)
+- [Web panel](Web-panel)
 - [Frontends](Frontends)
 - [Scoreboard games](Scoreboard-games)
 - [Emulators](Emulators)
