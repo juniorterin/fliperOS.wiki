@@ -3,26 +3,35 @@
 The default since 2026-10-23: the game list in the look of the Setup menu (Press Start 2P, Dracula colours, the animated background), drawn at 320x240 and stretched to the screen mode. It ships in the image (`fliperos-setup/gui/fliperos-frontend`, Python and pygame) and is the `fliperos` row of the session table.
 
 It shows the same thing as the [Web panel](Web-panel), from the same code:
-- the games of each folder, from the Attract-Mode Plus romlists. The arcade ones carry the name, year, manufacturer, clones and category from MAME's XML (the AttractPlus ROM List, `fliperos-romclean romlist`);
+- the games of each folder, from FliperOS's own lists (`~/.local/share/fliperos/lists`, in the format of Attract-Mode's romlists; Attract-Mode Plus is optional). The arcade ones carry the name, year, manufacturer, clones and category from MAME's XML (the AttractPlus ROM List, `fliperos-romclean romlist`);
 - the game filters the Setup writes into every Attract-Mode display (`fliperos-setup --filters`), plus Favourites;
 - FliperOS's own favourites (`~/.config/fliperos/favourites`) and the game information saved in `~/media/info`.
 
 **The lists follow the folders.** When the frontend opens, and whenever a games folder changes (games copied over the network or from a USB disk), it asks the Setup to redo the lists in the background (`fliperos-setup --romlists`). New arcade sets get their MAME names right away: when MAME's list is not cached yet, GroovyMAME's `-listxml` is read once (about a minute).
 
+**Vertical monitor.** With Video Setup > Monitor orientation on a vertical setting, the frontend is laid out standing up (240x320) and turned to the monitor's side when shown, the same side GroovyMAME turns the games to (`ror` for clockwise, `rol` for counter-clockwise). In the list the picture goes on top and the games below; the grid has three rows of 3:4 thumbnails; the controls guide stacks the stick above the buttons.
+
 **Three views** (Start switches them):
 - **List**: the games on the left, the picture, logo and information on the right. A game with clones has a "+" on its left: button 1 unfolds the clones under it, each with what differs in its name (the region, the set, bootleg).
-- **Full screen**: the game's video or picture behind, the name and information in front, and on the right the list as four stacked thumbnails, with arrows above and below while there are more games that way; the column slides to its new place. The pictures of the games around the cursor are read ahead, so changing game is instant.
-- **Grid**: three thumbnails a row, two rows, the chosen one bigger: 4:3 with the game's screenshot (or its cover), 3:4 when Video Setup has the monitor vertical. A scrollbar in the corner, with a small arrow above and below it while there are more rows that way.
+- **Full screen**: the game's video or picture behind (it slides to the next game with the cursor; the videos of the 3 games before and after are opened ahead, held on their first frame), the name and information in front, and on the right the list as four stacked thumbnails, with arrows above and below while there are more games that way; the column slides to its new place. The pictures of the games around the cursor are read ahead, so changing game is instant.
+- **Grid**: three thumbnails a row, two rows, all the same size: 4:3 with the game's screenshot (or its cover), 3:4 when Video Setup has the monitor vertical. The chosen one has a pink frame that slides to it, and the rows slide too. Every visible game plays its video at once, silent except the chosen one; the videos of the 3 rows above and below are opened and held on their first frame, so a new row starts playing at once. A scrollbar in the corner, with a small arrow above and below it while there are more rows that way.
 
-**The game's video.** In the list and in full screen, the game's video (`~/media/preview/<folder>/<set>.mp4`) plays with its sound, half a second after the cursor stops on it; without a video, its picture shows. In any view, a game missing some of its art (screenshot, cover, marquee, logo or video) gets the missing pieces scraped by itself when the cursor stays on it for 2 seconds, once per game; they land in the same `~/media` folders the scraper uses. The Arcade Database has no logos: the logo, and the video it lacks, come one file at a time from the archive.org packs of Setup > Games > Scraper > Art packs by torrent, without downloading the pack.
+**The game's video.** In the three views, the game's video (`~/media/preview/<folder>/<set>.mp4`) plays with its sound, half a second after the cursor stops on it; without a video, its picture shows. In any view, a game missing some of its art (screenshot, cover, marquee, logo or video) gets the missing pieces scraped by itself when the cursor stays on it for 2 seconds, once per game; they land in the same `~/media` folders the scraper uses. The logo comes from the Arcade Database too (its "decals"); what it lacks comes one file at a time from the archive.org packs of Setup > Games > Scraper > Art packs by torrent, without downloading the pack.
 
-Genre, controls and buttons show with Arcadeflow's icons when Arcadeflow has been downloaded (it can't ship in the image). In the list they come without text, in two rows: the genre with the number of players beside it, then the control with the buttons.
+**Automatic scrape.** While the frontend is open, it fetches in the background, one game at a time, what each game in the folders still lacks:
+- arcade: the information, screenshot, flyer, marquee and logo from the Arcade Database;
+- consoles: the cover and screenshot from libretro-thumbnails;
+- videos and the logos still missing: the torrent packs of Setup > Games > Scraper > Art packs by torrent, only the files of the games you have (`fliperos-setup --mediapacks auto`, checked every 6 hours). A pack that keeps its files in one .zip per letter (the MAME videos) would download whole letters, gigabytes for a few videos: it stays out of the torrent, and the frontend fetches each file from inside the zip over HTTP instead.
+
+It pauses while a game is open. A game is tried once every 30 days (what a source does not have stays missing): `~/.local/share/fliperos/scrape-state.json`. Tab > Frontend options shows a progress bar, how many games are left and the torrents' progress.
+
+Genre, controls and buttons show with Arcadeflow's icons when Arcadeflow has been downloaded (it can't ship in the image). In the list they come without text, in two rows: the genre with the number of players beside it, then the control (a pistol for light-gun games, which Arcadeflow has no icon for) with the buttons.
 
 **Controls.** A guide shows them each time the frontend opens; any button closes it.
 - Up and down move through the games; past the last one comes the first again, and before the first the last (holding stops at the end, the next press goes around). Holding speeds up, and after 3 seconds the letter mode starts: the letter big in the middle of the screen, the cursor jumping from letter to letter (slowly at first, faster after a short hold).
   - The letter mode stays after letting go: each tap of up or down moves one letter.
   - Two seconds without touching anything (or any other button) end it, on the first game of that letter.
-- Left and right change the romlist (each games folder, and Arcade with all the arcade folders together); the screen slides to the new one. In the grid they move through it, and change the romlist only when the chosen game already touches that side; a tab on the edge names the next one.
+- Left and right change the game list (each games folder, and Arcade with all the arcade folders together); the screen slides to the new one. Each game list remembers where the cursor was, also after the frontend is closed or the cabinet turned off. In the grid they move through it, and change the game list only when the chosen game already touches that side; a tab below the thumbnails names the next one.
 - Button 1 opens the game's menu: Play, Favourite and "+". The "+" page has the game's information from the Arcade Database, saved on the cabinet.
 - Button 2 goes back; from the list, it asks whether to return to the FliperOS menu.
 - Buttons 3 and 6 move a page up and down. Button 4 marks or unmarks the favourite. Button 5 opens the filters.
@@ -75,10 +84,10 @@ The events below are the ones of Pixelcade's own EmulationStation scripts ([alin
 - **High scores**: for arcade games, the text is the top three scores (`#1 19,130 DAA #2 ...`). They come from the game's `.hi` file, the newest one among `~/.mame/hiscore` (GroovyMAME's `hiscore` plugin) and the RetroArch saves folder (`/opt/fliperos/saves/retroarch`, where the MAME and FBNeo cores write theirs).
 
   The hi2txt program reads the file, as in Pixelcade's installer. Extras > Pixelcade downloads it (pinned by hash) into `~/pixelcade/hi2txt` and installs Java from apt (`default-jre-headless`), which it needs. A game that hi2txt doesn't know shows its name instead.
-- **Game closed**: the helper waits for the game to end and then shows the game's marquee the way the frontend selection does. That matters in Pegasus and RetroFE, which don't report what is selected.
+- **Game closed**: the helper waits for the game to end and then shows the game's marquee the way the frontend selection does. That matters in Pegasus, which doesn't report what is selected.
 - **Game selected**: in **ES-DE**, through its custom event scripts (`~/ES-DE/scripts/game-select` and `system-select`, with *Custom event scripts* and *Browsing custom events* turned on; browsing doesn't wait for them).
 
-  In **Attract-Mode Plus**, through FliperOS's *Pixelcade* plugin, which is copied to `~/.attract/plugins` and turned on in `plugins.cfg`. Pegasus and RetroFE have no event hooks, so they only show the game that was opened.
+  In **Attract-Mode Plus**, through FliperOS's *Pixelcade* plugin, which is copied to `~/.attract/plugins` and turned on in `plugins.cfg`. Pegasus has no event hooks, so it only shows the game that was opened.
 
   The service writes these frontend settings at every boot; if the frontend is open at that moment, they wait for the next boot.
 - **Screensaver**: when the screensaver of ES-DE (`screensaver-start` and `screensaver-end` scripts) or Attract-Mode Plus starts, the marquee goes into Pixelcade's attract mode, a playlist you set up on the settings page. When it ends, the marquee shows the selected game or system again.
@@ -174,10 +183,10 @@ What was checked on a FliperOS cabinet, with Fightcade's own detectors and no pi
 
 ## APT repository
 
-The frontends (Attract-Mode Plus, EmulationStation, RetroFE, Pegasus) come from a dedicated APT repository of prebuilt `.deb`s, like GroovyArcade's `groovy-ux-repo` (`packaging/build-deb.sh`, `packaging/make-repo.sh`, `Dockerfile.packages`, recipes in `packaging/packages/`).
+The frontends (Attract-Mode Plus, EmulationStation, Pegasus) come from a dedicated APT repository of prebuilt `.deb`s, like GroovyArcade's `groovy-ux-repo` (`packaging/build-deb.sh`, `packaging/make-repo.sh`, `Dockerfile.packages`, recipes in `packaging/packages/`).
 
 The `config/fliperos-sessions.conf` table says, for each launcher, whether it runs in KMS or X (from galauncher's `videodata.conf` table) and which package it comes from.
 
 The build carries the repository into the image (`/opt/fliperos/repo`, `deb [trusted=yes] file:/opt/fliperos/repo ./`, option `--repo`) and already installs Attract-Mode Plus; without it, the cabinet's apt said "Unable to locate package".
 
-Attract-Mode Plus, EmulationStation (ES-DE) and Pegasus have recipes; RetroFE doesn't yet, and shows in Setup > Games > Frontend as *not available yet*.
+Attract-Mode Plus, EmulationStation (ES-DE) and Pegasus have recipes.
