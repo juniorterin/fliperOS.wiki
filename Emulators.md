@@ -75,7 +75,7 @@ The `cfg`/`nvram` left in the home folder moves to `~/.mame`; when both exist, e
 
 With **Multi-Screen Games** on, GroovyMAME opens each screen of Darius, The Ninja Warriors or Punch-Out!! on its own monitor, and Flycast does the same with the NAOMI multi-board games (F355 Challenge, Airline Pilots, Sega Strike Fighter) on 3 monitors. The other emulators and the frontends stay on monitor 1. Details in [Multiple monitors](Multiple-Monitors).
 
-**Nothing interlaced at 15 kHz, by default.** On a 15 kHz tube no `fliperos-x11-run` emulator opens at 480i unless it is chosen for it in [480i games](#480i-games-640x240-filter-or-pure-480i) (the exception is the Fightcade 2 lobby, which doesn't fit in 240 lines; its matches do): the 480-line ones and the 384-line ones (Model 2 and 3) run at **640x240 progressive**, **stretched to 200%** horizontally — 640x240 has 8:3 pixels, and the 4:3 image only fills the tube when stretched: Flycast `rend.ScreenStretching=200` (300·W/4H), PCSX2 `AspectRatio = Stretch`, Dolphin `AspectRatio=3`, Supermodel `-fullscreen -res=640,240 -stretch`, Hypseus `-x 640 -y 240 -ignore_aspect_ratio` (options at the end of the line: Hypseus reads the game and the player first), and Model 2 (SM2-Emu) with `aspect_mode = stretch` set on every launch when the mode is wider than 4:3 (its settings file starts at 4:3).
+**Nothing interlaced at 15 kHz, by default.** On a 15 kHz tube no `fliperos-x11-run` emulator opens at 480i unless it is chosen for it in [480i hacks](#480i-hacks-640x240-filter-or-pure-480i) (the exception is the Fightcade 2 lobby, which doesn't fit in 240 lines; its matches do): the 480-line ones and the 384-line ones (Model 2 and 3) run at **640x240 progressive**, **stretched to 200%** horizontally — 640x240 has 8:3 pixels, and the 4:3 image only fills the tube when stretched: Flycast `rend.ScreenStretching=200` (300·W/4H), PCSX2 `AspectRatio = Stretch`, Dolphin `AspectRatio=3`, Supermodel `-fullscreen -res=640,240 -stretch`, Hypseus `-x 640 -y 240 -ignore_aspect_ratio` (options at the end of the line: Hypseus reads the game and the player first), and Model 2 (SM2-Emu) with `aspect_mode = stretch` set on every launch when the mode is wider than 4:3 (its settings file starts at 4:3).
 
 On the cabinet Flycast opened at 640x480i: the setup saves `frequency=15k`, and the script only recognized `15`, so every emulator fell into the 31 kHz column.
 
@@ -96,6 +96,8 @@ The mouse cursor only appears in emulators with a mouse UI — PCSX2 (game list,
 PCSX2 is the official AppImage (pinned by version and sha256, extracted to `/opt/pcsx2`): its current code requires SDL3 and Qt 6.10, which Ubuntu 24.04 doesn't have. Dolphin is compiled from the stable version (the official Linux distribution is the Flatpak, which would bring ~1 GB of runtime).
 
 **PCSX2: performance and controls.** `fliperos-x11-run` opens PCSX2 with `mesa_glthread=true` (Mesa's OpenGL thread, which takes the sending of commands to the card off the main CPU thread; to run without it, export `mesa_glthread=false`). Per-game tweaks go in that game's ini, `~/.config/PCSX2/gamesettings/<serial>_<crc>.ini`.
+
+**PCSX2: default video.** The first `PCSX2.ini` (`config/pcsx2.ini`) comes with the settings chosen on the cabinet's CRT: texture filtering **Nearest** (`filter = 0`), no bilinear smoothing on the output (`linear_present_mode = 0`), VSync on and used for timing, 3 software-renderer threads, and the renderer left on **Automatic** (Vulkan on a card that has it, OpenGL otherwise). PCSX2 warns that Nearest is an "unsafe setting"; set Bilinear (PS2) back in a game that draws wrong.
 
 Turning on `UserHacks = true` there disables the fixes PCSX2's GameDB applies to that game. The panel's D-pad also works as the **left analog stick** (`LUp`/`LDown`/`LLeft`/`LRight` in `PCSX2.ini` point to the controller's D-pad when they are empty or on the keyboard): many PS2 games only move with the analog stick.
 
@@ -161,9 +163,9 @@ In RetroArch, the **MAME 2010** core already ships that way: CRT SwitchRes reads
 
 The same file named after another core (`config/<Core>/<Core>.switchres.ini`) does the same for it; to go back to 480i, `interlace 1` and without the `# FliperOS` line at the top (updates only rewrite the file that has it).
 
-## 480i games: 640x240, filter or pure 480i
+## 480i hacks: 640x240, filter or pure 480i
 
-**Setup > Video Setup > 480i games** is a table with one row per program and three columns, one mark per row, like the Services table. It sets how each program shows games with more than 240 lines on a 15 kHz tube:
+**Setup > Video Setup > 480i hacks** is a table with one row per program and three columns, one mark per row, like the Services table. It sets how each program shows games with more than 240 lines on a 15 kHz tube:
 
 - **640x240**: the 640x240 progressive mode described above. No flicker, half the lines.
 - **480i filter**: true 480i (the program's 640x480 line in `emulator-modes.conf`, which Switchres makes interlaced on the tube) with the flicker filter at that program's level.
@@ -199,7 +201,7 @@ When a game does run interlaced (480i on a 15 kHz tube), a line one pixel tall e
 - **Strong** (a third each from the line above, the line and the line below) hides the most.
 - **Off** leaves the picture sharp, with the flicker.
 
-The level is per program, in the 480i games table above.
+The level is per program, in the 480i hacks table above.
 
 The filter finds the level from the first of these that is set:
 1. a file named by `FLIPEROS_DEFLICKER_FILE`, re-read every 30 frames (the preview);
@@ -228,7 +230,11 @@ For testing:
 
 ## Emulators & Games
 
-**Setup > Games > Emulators & Games** lists the emulators of the desktop menu (RetroArch, GroovyMAME, Flycast, PCSX2, Dolphin, Supermodel, OpenBOR, Model 2, Fightcade 2, DuckStation) and KOF Final Attack, each marked **installed** or **not installed** — the same file the desktop menu looks at (`TryExec`) to show the shortcut. Choosing one that is not installed installs it (`config/fliperos-emulators`):
+**Setup > Games > Emulators & Games** lists the emulators of the desktop menu (RetroArch, GroovyMAME, Flycast, PCSX2, Dolphin, Supermodel, OpenBOR, Model 2, Fightcade 2, DuckStation) and KOF Final Attack, each marked **installed** or **not installed** — the same file the desktop menu looks at (`TryExec`) to show the shortcut.
+
+Next to each installed one is its **version**, read from files without opening the emulator (`fliperos-emulators versions`): the `/usr/local/share/fliperos/emulator-versions` the image build writes (the pinned version, or the date and commit of the master branch built that day), the AppImages' metainfo (PCSX2, DuckStation), Fightcade's `VERSION.txt`, the commit of the SM2-Emu source and, on an older image without the file, GroovyMAME's version text. Choosing an installed one asks GitHub what the update brings (`fliperos-emulators latest NAME`, a few seconds; without network it only shows the installed one): **Up to date**, or **Update: X**. For the image's emulators that is the version the next FliperOS image pins (from the repository's `fliperos-mkiso.sh`) or the newest master commit; Fightcade doesn't publish its version before the download.
+
+Choosing one that is not installed installs it (`config/fliperos-emulators`):
 
 - **Model 2**: installs what is missing from the compiler and clones and builds SM2-Emu as the user, the same build the desktop menu does on the first click (`fliperos-sm2emu --deps` and `--build`). Chosen again when installed, it updates and rebuilds.
 
