@@ -17,7 +17,7 @@ Dedicated pages: [Fightcade 2](Fightcade-2), [ROMs, BIOS and artwork](ROMs) (the
 
 All of them appear in LXDE's **Games** menu ([Desktop and theme](Desktop)).
 
-RetroArch uses `crt_switch_resolution 4` (the Setup's `/etc/switchres.ini`) at each game's **native width** when the card generates low dotclocks (the "s" in the output test result: radeon/amdgpu), like GroovyArcade; the 2560 super resolution is only for cards that don't (Intel, NVIDIA).
+RetroArch uses `crt_switch_resolution 4` (the Setup's `/etc/switchres.ini`) at each game's **native width** when the card generates low dotclocks (the "s" in the output test result: radeon/amdgpu, and an NVIDIA that passed the low resolution grid), like GroovyArcade; the 2560 super resolution is only for cards that don't (Intel, the other NVIDIA).
 
 At 2560 RetroArch draws its notifications at that width, and on the tube they came out squashed (`video_retroarch_super`, saved by the output test and at installation).
 
@@ -79,7 +79,7 @@ With **Multi-Screen Games** on, GroovyMAME opens each screen of Darius, The Ninj
 
 On the cabinet Flycast opened at 640x480i: the setup saves `frequency=15k`, and the script only recognized `15`, so every emulator fell into the 31 kHz column.
 
-**Cards without low dotclocks (Intel, NVIDIA).** They cannot generate the ~12 MHz pixel clock of a 640x240 mode at 15 kHz, so the Setup writes `dotclock_min 25.0` to `/etc/switchres.ini`.
+**Cards without low dotclocks (Intel, NVIDIA that didn't pass the grid; see [Video cards](Video-cards)).** They cannot generate the ~12 MHz pixel clock of a 640x240 mode at 15 kHz, so the Setup writes `dotclock_min 25.0` to `/etc/switchres.ini`.
 
 With it, `fliperos-x11-run` asks for the super resolution width (`super_width`, 2560) instead of the table's, as RetroArch does: the lines and the frequencies are the same, only the pixels are thinner.
 
@@ -242,7 +242,7 @@ Choosing one that is not installed installs it (`config/fliperos-emulators`):
 - **Fightcade 2**: downloaded from its site, with Wine ([Fightcade 2](Fightcade-2)).
 - **DuckStation** (PlayStation): its license (CC BY-NC-ND 4.0) doesn't allow it in the image, so the official AppImage is downloaded from its GitHub (the `latest` release) and unpacked in `/opt/duckstation` (`config/fliperos-duckstation`). Chosen again when installed, it updates.
 
-  Its games go in `~/roms/psx` (created once it is installed), and it also lists the ones in `~/roms/retroarch/pcsx_rearmed`; the BIOS is the one in `~/bios`, the same as RetroArch's.
+  Its games go in `~/roms/duckstation` (created once it is installed; a `~/roms/psx` from before is moved there), and it also lists the ones in `~/roms/retroarch/pcsx_rearmed`; the BIOS is the one in `~/bios`, the same as RetroArch's.
 
   Each launch (`fliperos-x11-run`) sets full screen, `AspectRatio = Stretch To Fill` and the BIOS folder; the first one also skips its setup wizard and puts both panels on SDL (Cross/Circle/Square/Triangle on A/B/X/Y, as in PCSX2).
 
@@ -256,7 +256,10 @@ Choosing one that is not installed installs it (`config/fliperos-emulators`):
 
 *The King of Fighters: Final Attack* is a MUGEN game in 16:9. The [4:3 patch](https://github.com/juniorterin/KOF-Final-Attack-4-3-patch) converts it to [Ikemen GO](https://github.com/ikemen-engine/Ikemen-GO) in 4:3 at 320x240 with one sprite pixel per screen pixel, for the CRT.
 
-**The game itself is not downloaded**: bring the folder of the original game (the one with `Final Attack.exe`) on a USB disk, over the network share or in the home folder, and point to it in the installer (the folder above it also works).
+The installer offers two ways to get the game:
+
+- **Download from itch.io**: the free game from [its page](https://united-by-games.itch.io/the-king-of-fighters-final-attack) (United By Games, a 1.4 GB zip) is downloaded, unpacked, patched and deleted by itself. It asks for 7 GB free (the zip, the unpacked game and the converted copy).
+- **Use a folder I have**: the folder of the original game (the one with `Final Attack.exe`) on a USB disk, over the network share or in the home folder (the folder above it also works).
 
 The installer (`config/fliperos-kof`) downloads the patch, which downloads Ikemen GO and a portable PowerShell (the conversion scripts are PowerShell), and makes the converted copy in `~/roms/ikemen/kof-final-attack` (about 2 GB; 3 GB free are asked for).
 

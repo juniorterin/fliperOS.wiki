@@ -22,6 +22,8 @@ The `fliperos-padkeys` service (pure Python, the kernel's `uinput`) only transla
 
 **First boot:** *Choose default launcher*, with the generated list of the launchers actually installed (Attract-Mode Plus, RetroArch, EmulationStation..., LXDE) and *FliperOS Setup* itself. Change it later in Setup > Games > Frontend.
 
+Right after it, the first boot installs the web panel's **Live screen** and turns it on (go2rtc from its GitHub, a pinned version checked by sha256; ffmpeg is already in the image). Without internet it offers the Wi-Fi first; if it still can't download, it says so and the Live screen stays in Setup > Games > Extras > Live screen.
+
 **FliperOS updates (without a new ISO):** at every boot with internet, before the launcher, tty1 asks the repository whether there are FliperOS updates (`fliperos-update check`, waiting for NetworkManager and, with a cable plugged in or a saved Wi-Fi network, up to 30 s for the connection, since Wi-Fi connects after NetworkManager starts; offline or with GitHub out of reach, the boot goes on as always).
 
 Connecting to a Wi-Fi network in *Setup > Network Setup* runs the same check right after the connection, without waiting for the next boot. With one pending, a screen says what it brings and asks: **Apply now** or **Not now** (asked again at the next boot).
@@ -127,7 +129,7 @@ Without a CTM (the cabinet's Radeon R7 240 on the `radeon` driver has only the 2
       Leaving the game (Esc) opens the FliperOS menu, whose first item becomes *Start* and the game's name. Choosing a game moves every service that starts at boot to *After boot* (below) and turns *Wait for network* off, so the game reaches the screen sooner.
 
       Before the game the boot also skips what only serves the frontends or needs the network: the FliperOS update check (it runs when the game closes, on the way to the menu, without waiting for a network that isn't up), the creation of missing `~/roms` folders and the frontends' preparation (game lists, art, 240p settings);
-    - **Emulators & Games** — the emulators of the desktop menu, each marked installed or not, and the installation of the ones that don't come in the image: Model 2 (built on the machine), Fightcade 2, DuckStation and KOF Final Attack on Ikemen GO.
+    - **Emulators & Games** — the emulators of the desktop menu, each marked installed or not, and the installation of the ones that don't come in the image: Model 2 (built on the machine), Fightcade 2, DuckStation and KOF Final Attack on Ikemen GO (downloaded from itch.io and patched by itself, or from a folder you bring).
 
       An installed one has **Update**, which downloads the newest version over it (Model 2: the newest source, built again; KOF Final Attack: the newest patch and Ikemen GO, converting the original game again); the ones that come in the image are updated with FliperOS. See [Emulators](Emulators#emulators--games);
     - **Extras** — installs over the network Wine (the Fightcade 2 emulators), Steam and Heroic (GOG), which are left out of the ISO so it fits in a single GitHub file. See [Emulators](Emulators).

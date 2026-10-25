@@ -2,9 +2,11 @@
 
 Using it
 
+- [Video cards](Video-cards)
 - [Install](Install)
 - [Installed system](Installed-system)
 - [Web panel](Web-panel)
+- [Controller on the stream](Controller-overlay)
 - [Frontends](Frontends)
 - [Scoreboard games](Scoreboard-games)
 - [Emulators](Emulators)
