@@ -7,7 +7,7 @@ Write the ISO **byte for byte** to a USB stick and disable Secure Boot (the 15 k
 The ISO uses the **Limine** bootloader and is **hybrid** (`xorriso` + `limine bios-install`): the same image boots as a CD and as a USB stick, on BIOS and on UEFI. Writers that rebuild the boot structure break it — **Rufus in its default mode ("ISO image"), Ventoy and UNetbootin don't work**. Use **balenaEtcher**, or Rufus in "DD Image mode", or `dd`:
 
 ```bash
-sudo dd if=fliperos-0.14.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=fliperos-0.16.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
 Check `/dev/sdX` with `lsblk` first: the wrong device erases the wrong disk.
@@ -23,11 +23,14 @@ The same options as GroovyArcade (`os/groovyarcade/syslinux/syslinux.cfg`). Here
 | 31 kHz | `video=640x480S` | High resolution monitor |
 | SVGA / LCD monitor | — | PC monitor or LCD (its EDID applies) |
 | Intel 15 kHz | `video=1280x480iS i915.no_ytiled_scanout=1` | Intel: super resolution; the parameter comes from patch 09 and enables interlacing on Gen9 |
+| Intel 15 kHz 240p | `drm.edid_firmware=edid/fliperos-1280x240.bin video=e i915.no_ytiled_scanout=1` | Intel: 1280x240 progressive (240p, no interlace flicker), from a FliperOS EDID; the installed system keeps it |
 | NVIDIA 15 kHz | `video=1280x480iS` | NVIDIA: super resolution; the output test then tries native modes (see [Video cards](Video-cards)) |
 | NTSC | `video=720x480iS` | NTSC TV |
 | PAL | `video=768x576iS` | PAL TV |
 | EDID progressive | `drm.edid_firmware=edid/generic_15_super_resp.bin video=e` | Switchres EDID, all outputs forced |
 | EDID interlaced | `drm.edid_firmware=edid/generic_15_super_resi.bin video=e` | Same, interlaced |
+
+**Intel HD:** the boot menu is drawn at 31 kHz and the card makes no low clocks, so do the whole installation on a monitor at a standard frequency (an LCD or a PC monitor) and connect the CRT only afterwards, with the cabinet powered off. See [Video cards](Video-cards#intel).
 
 The `S` at the end of the mode comes from the 15 kHz patch: it uses the kernel's fixed table of low-dotclock modes (`drm_modes_low_dotclock.c`), and `i` means interlaced. Every entry carries `quiet splash consoleblank=0` and `radeon` on SI/CIK cards.
 

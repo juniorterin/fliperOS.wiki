@@ -34,14 +34,31 @@ Genre, controls and buttons show with Arcadeflow's icons when Arcadeflow has bee
 - Left and right change the game list (each games folder, and Arcade with all the arcade folders together); the screen slides to the new one. Each game list remembers where the cursor was, also after the frontend is closed or the cabinet turned off. In the grid they move through it, and change the game list only when the chosen game already touches that side; a tab below the thumbnails names the next one.
 - Button 1 opens the game's menu: Play, Favourite and "+". The "+" page has the game's information from the Arcade Database, saved on the cabinet, in two pages. The first has the cover, year, genre, players and control, the player 1 buttons drawn on the panel where **Buttons layout** puts them (with their colour and what they do, the same drawing as the controls guide; the joystick directions are left out) and the game's description. A blinking arrow on the right leads to the second: the game's pictures, maker, series, screen, status, language, set and rating, and the rest of the arcade-history.com text (Technical, Trivia...). A value too long for its line shows with "..." and then scrolls inside it, like a marquee.
 - Button 2 goes back; from the list, it asks whether to return to the FliperOS menu.
-- Buttons 3 and 6 move a page up and down. Button 4 marks or unmarks the favourite. Button 5 opens the filters.
+- Buttons 3 and 6 move a page up and down. Button 4 marks or unmarks the favourite. Button 5 opens the filters; the filter belongs to the romlist (each one keeps its own, and changing romlist brings back its filter).
 - Tab (keyboard) opens the game options:
   - Classify: genre, players, buttons, control, year, maker, rotation and series, saved in `~/media/info/<folder>/<set>.user.json`; the filters use them;
   - Rename, with an on-screen keyboard;
   - Scrape this game: its information, pictures, logo and video, right away;
   - Delete this game: after a YES/NO question, its file goes away from the folder (for MAME, also the CHD folder of the same name); its art in `~/media` stays. A clone kept inside its parent's zip has no file of its own to delete.
 
-  Under a line come the **frontend options**: the view mode (list, full screen or grid), changed with left and right and saved at once. Start also switches it.
+  Under them come the **frontend options**. The game options and the frontend options are one list that scrolls with the chosen line (always whole lines, never cut in half), with the Auto scrape box fixed at the bottom; the card is 200 pixels tall, so it fits on the tube. Each option is saved at once in `~/.config/fliperos/frontend.json`:
+  - **View**: list, full screen or grid, with left and right (Start also switches it).
+  - **Show clones** and **Hidden games** (the list of hidden games; button 1 brings one back).
+  - **Exit key**: the keyboard key that closes the game. Button 1 asks for it: press it within 8 seconds; button 2 on a controller cancels. A key the panel itself sends (a keyboard encoder) is refused, since each button does one thing. Left, right or the Delete key turns it off.
+  - **Exit buttons**: panel buttons that close the game when held together for a second. Button 1 asks for them: hold two or more together for a second. Left, right or the Delete key turns it off. In commercial mode the coin can't be one of them.
+  - **Power closes game**: on (the default), the cabinet's power button closes the open game; off, it does nothing while a game is open. With no game open it always powers off.
+  - **Commercial mode** and, with it on, **Minutes per coin** (1 to 60, left and right).
+
+  The exit key and buttons are read alongside the game by `fliperos-buttons hotkey`, without taking anything from it. The frontend closes the game and what runs under it (the X server, the emulator) with SIGTERM, and SIGKILL after 4 seconds.
+
+**Commercial mode** (Tab > Frontend options), for a cabinet that charges by the time played:
+- Without time, the customer can browse the games but not choose one: button 1 shows INSERT COIN.
+- Each coin (the panel's COIN, also during a game) adds the minutes chosen in Minutes per coin to the time left. The time runs by the clock, also on the menu and with the cabinet off. Turning commercial mode off clears the time left: turned on again, it starts with no coin.
+- When the time runs out during a game, the game closes and the frontend says TIME IS UP.
+- The indicator: without time, a coin going into a slot and INSERT COIN blinking, in a frame. With time, a clock with the minutes left (the seconds, in red, in the last minute). In the list it sits under the game's control icons; in full screen in the top left corner; in the grid in the bottom right corner (the logo, the texts and the icons move up a little, the icons in two lines).
+- It is a kiosk: the controller's button 2 never closes the frontend. The Esc key of a real keyboard (the operator's) still asks whether to go back to the FliperOS menu.
+
+**The power button.** With no game open, the cabinet's power button powers off; with a game open it closes the game (Tab > Frontend options > Power closes game). The frontend tells `fliperos-powerkey` which process is the game through the file named in `FLIPEROS_POWERKEY=games:FILE` (`$XDG_RUNTIME_DIR/fliperos-frontend.game`): its other children, the video player and the scraper, are not a game. Before this, the button killed the video and never powered off.
 
 The buttons are the panel's own, from Setup > Joysticks > Button mapping (`/etc/fliperos/buttons.map`). Without a mapping, a common pad works, and so does a keyboard encoder in MAME's layout.
 
@@ -130,7 +147,7 @@ Pixelcade and ZeDMD can be installed together. The high scores need hi2txt and J
   It looks in `~/media` in this order: `dmd/<games folder>/<rom>.png` or `.gif` (`dmd/mame/sf2.gif`; the same folders as `~/roms`) (art made for the display; GIFs play animated), then the scraped `marquee` and `logo` images (**Setup > Games > Scraper**).
 
   Without any picture it shows the game's name, taken from the Attract-Mode or ES-DE game list, scrolling when it doesn't fit. A system picture goes in `~/media/dmd/<system>.png`.
-- **Screensaver and startup**: during the frontend's screensaver the display cycles through the pictures in `~/media/dmd` and `~/media/marquee`, in random order, 8 seconds each. When the service starts it shows the FliperOS logo.
+- **Screensaver and startup**: during the frontend's screensaver the display cycles through the pictures in `~/media/dmd` and `~/media/marquee`, in random order, 8 seconds each. When the service starts it plays a looping 3D animation of the FliperOS logo: the letters fly in out of a warp, flip one by one like a pinball flipper, then the whole word spins, with glints and sparkles. It goes on until the first game or system event. `tools/zedmd-logo-anim.py` renders it (`config/zedmd-fliperos.gif`, 128x32, about 8 seconds).
 - **Artwork**: Pixelcade's artwork is licensed only for Pixelcade hardware, so FliperOS doesn't use it on the ZeDMD.
 
 ### ZeDMD firmware version
@@ -238,10 +255,21 @@ What was checked on a FliperOS cabinet, with Fightcade's own detectors and no pi
 
 ## APT repository
 
-The frontends (Attract-Mode Plus, EmulationStation, Pegasus) come from a dedicated APT repository of prebuilt `.deb`s, like GroovyArcade's `groovy-ux-repo` (`packaging/build-deb.sh`, `packaging/make-repo.sh`, `Dockerfile.packages`, recipes in `packaging/packages/`).
+Attract-Mode Plus comes from a dedicated APT repository of prebuilt `.deb`s, like GroovyArcade's `groovy-ux-repo` (`packaging/build-deb.sh`, `packaging/make-repo.sh`, `Dockerfile.packages`, recipes in `packaging/packages/`). The build carries the repository into the image (`/opt/fliperos/repo`, `deb [trusted=yes] file:/opt/fliperos/repo ./`, option `--repo`) and already installs Attract-Mode Plus; without it, the cabinet's apt said "Unable to locate package".
 
 The `config/fliperos-sessions.conf` table says, for each launcher, whether it runs in KMS or X (from galauncher's `videodata.conf` table) and which package it comes from.
 
-The build carries the repository into the image (`/opt/fliperos/repo`, `deb [trusted=yes] file:/opt/fliperos/repo ./`, option `--repo`) and already installs Attract-Mode Plus; without it, the cabinet's apt said "Unable to locate package".
+## EmulationStation and Pegasus: built on the cabinet
 
-Attract-Mode Plus, EmulationStation (ES-DE) and Pegasus have recipes.
+ES-DE and Pegasus are **not** in the image or in its repository. The first time you choose one in Setup > Games > Frontend, the Setup says it will be built on that machine and asks for confirmation. It needs the internet.
+
+What happens (`config/fliperos-frontend-build`, installed as `/opt/fliperos/bin/fliperos-emulationstation` and `fliperos-pegasus`; the name picks the recipe):
+
+1. It installs the build tools of the recipe (`packaging/packages/<package>.sh`, the same recipe the CI uses, kept in `/usr/local/share/fliperos/packaging`).
+2. `build-deb.sh` downloads the official source at the pinned version, **applies FliperOS's patches** (ES-DE: the 2x horizontal stretch in `packaging/patches/emulationstation`; Pegasus: its own KMS patch) and compiles.
+3. The `.deb` is installed with apt, which brings the runtime libraries from Ubuntu.
+4. The build tools that were not on the system before are removed.
+
+**ES-DE needs OpenGL 3.3 or OpenGL ES 3.0.** A card that gives less (an Intel HD of the first generation has OpenGL 2.1 and ES 2.0) can't open it: the Frontend screen marks it with a red X and the reason, asks before choosing it, and the installer refuses to build it (`fliperos-emulationstation unsupported` prints the reason). See [Video cards](Video-cards#limits-of-the-intel-hd).
+
+Everything the build prints goes to `/var/log/<package>-build.log`. It needs about 4 GB free in `/var/tmp`. Choosing the frontend again rebuilds it. A recipe marked `PKG_ON_DEMAND=1` is left out of `build-deb.sh --list-iso`, which is the list the CI builds for the image.

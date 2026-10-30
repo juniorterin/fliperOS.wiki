@@ -13,9 +13,10 @@ A card that doesn't uses a **super resolution**: the same lines and the same ref
 | NVIDIA GeForce 8 to GTX 900, Quadro up to K series | `nouveau`, or NVIDIA's own driver (GTX 900) | VGA, DVI-I | Super resolution; **native if the card passes the low resolution test** |
 | NVIDIA GTX 10 and newer (Pascal, Turing, Ampere...) | `nouveau` | None | Super resolution, through a converter |
 | Intel Gen9 (HD/UHD 500 and 600 series: Skylake to Comet Lake) | `i915` | VGA on the motherboard | Super resolution, with interlace (patch 09) |
+| Intel HD Graphics Gen5 (Ironlake: Core i3 5xx, i5 6xx) | `i915` | VGA on the motherboard | Super resolution, 480i, **seen on a CRT**. Only OpenGL 2.1: [no ES-DE, no filter, no Vulkan](#limits-of-the-intel-hd) |
 | Other Intel generations | `i915` | VGA on the motherboard | Super resolution; 480i may not work |
 
-Only one card has been seen on a CRT by the project: an AMD R7 240 (`radeon`). The other lines come from the kernel patches and from what the GroovyArcade and Batocera communities report.
+Two cards have been seen on a CRT by the project: an AMD R7 240 (`radeon`) and an Intel HD Graphics (Ironlake, `i915`). The other lines come from the kernel patches and from what the GroovyArcade and Batocera communities report.
 
 ## AMD/ATI
 
@@ -24,6 +25,8 @@ The cards CRT_EmuDriver covers on Windows, with VGA or DVI-I: the HD 2000 series
 Good, cheap choices: **HD 5450, HD 6450, HD 7750, R7 240, R7 250**.
 
 SI and CIK cards (HD 7000, R7/R9) work on both drivers; the Setup picks `radeon` by default and offers `amdgpu` (with Vulkan) in *Video Setup > Video driver*.
+
+The emulators follow the driver the card runs on, checked at every session start: on `amdgpu`, Flycast goes to the Vulkan renderer that matches its OpenGL one (per-pixel or per-triangle) and Dolphin to Vulkan; PCSX2 and DuckStation stay on Automatic, which already picks Vulkan there. Back on `radeon` (no Vulkan), each goes back to its factory renderer: Flycast to OpenGL with per-pixel transparency, Dolphin to OpenGL. RetroArch stays on `glcore` on both: its Vulkan output can't switch the CRT's modes. A choice made in an emulator is kept until the driver changes again.
 
 Cards with no analog output (RX 400 and newer) and the Ryzen APUs need an **active DisplayPort or HDMI to VGA converter**. The card generates the low clocks; whether they reach the tube depends on the converter's chip, so pick one that the GroovyMAME community reports for 15 kHz.
 
@@ -76,9 +79,71 @@ Details of the switch:
 
 Intel integrated graphics use the **Intel 15 kHz** boot entry, always in super resolution (`1280x480iS`): `i915` doesn't generate the low clocks.
 
+**You need a monitor at a standard frequency first.** The boot menu and the installation are drawn at 31 kHz, so on an Intel HD connect a regular VGA monitor (an LCD or a PC monitor), boot the media, install FliperOS and set the video with it. Only then power off, move the cable to the CRT and turn the cabinet on.
+
+In Setup > Video Setup > Resolution an Intel card also lists **1280x240 60 Hz progressive** (240p, no interlace flicker in the menus). It is not in the kernel's mode table, so the Setup writes an EDID with that mode (`fliperos-1280x240.bin`, 26.058 MHz, 15.66 kHz), puts it in the initramfs and points `drm.edid_firmware` at it. Pick the 480i entry again to go back. **Seen on the tube** (Core i3-540, VGA).
+
+The same mode is in the media's boot menu as **Intel 15 kHz 240p** (next to *Intel 15 kHz*): the installer, the Setup and the frontend already come up in progressive 240p, and the installed system keeps it. The image builds the EDID (`fliperos-rebuild-edids`); on the installed disk it goes into the initramfs.
+
 On **Gen9** (Skylake, Kaby Lake, Coffee Lake, Comet Lake) patch 09 enables interlace, with `i915.no_ytiled_scanout=1` on the kernel line. Other generations have no interlace patch: 240p works, 480i may not.
 
 The VGA port of many motherboards is a DisplayPort to VGA bridge chip on the board, so results vary by motherboard.
+
+### What was tested
+
+Seen working on a CRT, through the VGA output, installed from the **Intel 15 kHz** boot entry:
+
+- **Card:** Intel HD Graphics of a Core i3-540 (Clarkdale, Ironlake, Gen5), driver `i915`, kernel 6.18, Mesa 25.2.
+- **Works:** the boot menu and the Setup (1280x480i), the **FliperOS frontend**, **RetroArch** (each game in its own super resolution, such as 2560x224), **GroovyMAME** and **Attract-Mode Plus**.
+- **Starts, games not tried:** Pegasus.
+- **Also seen:** the 1280x240 progressive mode above.
+- **Not seen on the tube:** any other Intel generation, and the 3D emulators.
+
+### Limits of the Intel HD
+
+What a user of this card has to know:
+
+- **No native low resolutions.** The card can't generate a pixel clock under about 25 MHz, so a 320x240 game is shown as 2560x240 (same lines, same refresh, wider). On a CRT the picture is almost the same. The boot, the Setup and the frontend are in 1280x480i by default: interlaced, so thin horizontal lines flicker. The 1280x240 option above is the way out, once it is checked on a tube.
+- **OpenGL 2.1 and OpenGL ES 2.0 only** (Ironlake; the Mesa driver is `crocus`). Everything that asks for OpenGL 3 does not run:
+  - **EmulationStation-DE does not open** (it needs OpenGL 3.3 or OpenGL ES 3.0). Setup > Games > Frontend marks it with a red X and a warning, asks before choosing it, and the installer refuses to build it. Pegasus (Qt, OpenGL ES 2.0) is not affected.
+  - **RetroArch uses its `gl` driver instead of `glcore`**: `fliperos-kms-run` checks the card and switches by itself. A core or a shader that needs OpenGL 3 will not work.
+  - **The 480i flicker filter and the software colour adjustments are off** (the log says `OpenGL 3.0 or newer is needed; filter off for this program`). Setup > Video Setup > 480i hacks has no effect on this card.
+- **No Vulkan on Ironlake.** Emulators that need it (the Vulkan renderers of Flycast, Dolphin, PCSX2, DuckStation) are not usable, and the Vulkan-by-driver switch of the Setup only acts on `amdgpu`. Not tested; it follows from the hardware. The same goes for the 3D emulators on a card from 2010: not tried.
+- **The processor must have graphics.** The VGA port of a board only works with a CPU that has them: Clarkdale (Core i3 5xx, i5 6xx) does; Lynnfield (Core i7 8xx, i5 7xx) does not, and the board shows no video device at all (seen on an i7 870).
+- **Changing the video card (or the CPU that has the graphics) is noticed at boot.** See [Changing the video card](#changing-the-video-card) below. **Recovery Mode** of the media (see [Install](Install)) stays as the last resort.
+
+### Changing the video card
+
+The output test stores the card's PCI id (`gpu_id` in `/etc/fliperos/fliperos.conf`). At each boot the installed system checks that the card is still there; a card that comes or goes but is not the main one (a new CPU graphics with the AMD still in) changes nothing.
+
+When the main card changed:
+
+1. **Before any picture** (`fliperos-driver-trial.service`): FliperOS writes a safe mode for the new card on its first analog output, with the monitor that was set (native boot mode on a card that makes low clocks, `1280x480iS` on an Intel), drops what belonged to the old card (extra monitors, the NVIDIA grid step) and **reboots once**. A saved `320x240` mode on an Intel, which can't make that clock, no longer leaves the screen black. Without an analog output, or with an LCD monitor, it only marks the change.
+2. **Before the frontend opens** (also when the boot goes straight into a game): a question says which card it was and which it is now, and offers to redo the **output test**. *Yes* runs the same test as the installation, saves the result (kernel line, Switchres, RetroArch, Xorg) and offers a reboot. *No* asks again at the next boot; after three answers it accepts the card.
+
+Installs from before this feature have no `gpu_id`: the first boot compares the saved driver with the cards that are there, and records the id if they match.
+
+**Setup > Video Setup > Test the video outputs** asks for the same test on the next boot (it needs the screen free, without the graphic menu open).
+
+### What the Setup marks as not supported
+
+On a card that gives less than OpenGL 3, the Setup marks the item with a red X (and `(not supported)` in the text menus), shows the reason (`Needs OpenGL 3.3 or Vulkan, and this video card gives OpenGL 2.1 and OpenGL ES 2.0`) and asks before opening it (the default is *No*). The check reads the card with `eglinfo`; without it, nothing is marked.
+
+| Where | Item | Needs |
+| --- | --- | --- |
+| Games > Frontend | EmulationStation-DE | OpenGL 3.3 or OpenGL ES 3.0 |
+| Video Setup | 480i hacks (the flicker filter) | OpenGL 3.0 |
+| Games > Emulators & Games | PCSX2, Dolphin, DuckStation | OpenGL 3.3 or Vulkan (each project's own minimum) |
+
+Flycast, Supermodel and the other emulators are not marked: their minimum was not checked against this card.
+
+### Intel-specific workarounds in FliperOS
+
+Three things only the Intel showed, fixed in the code:
+
+- **The screen was not released after a program closed it.** On Ironlake the Mesa leaves descriptors of `/dev/dri/card0` open after `pygame.display.quit()`, so the process stayed the owner (DRM master) of the screen: RetroArch failed with `Error when switching mode` and the frontend could not reopen (`kmsdrm not available`). `gui/drmmaster.py` drops the master after the display is closed (frontend and Setup).
+- **Attract-Mode Plus showed a black screen** because SFML makes its buffer in ARGB8888, which Ironlake refuses to scan out (`Failed to create fb`). The package `fliperos-attractplus` carries two SFML patches: a fallback to XRGB8888 (`0002`) and the same drop of the master when its context is cleaned up (`0003`).
+- **The frontend chooser** marks what the card can't run (see above).
 
 ## Several cards
 

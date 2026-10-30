@@ -20,9 +20,11 @@ It works with arcade encoders (digital axis 0–255), gamepads and USB joysticks
 
 The `fliperos-padkeys` service (pure Python, the kernel's `uinput`) only translates while `/run/fliperos/padkeys` exists, which the setup creates when it opens and deletes when it exits: frontends, emulators and the desktop read the controller by themselves, without a button counting twice.
 
-**First boot:** *Choose default launcher*, with the generated list of the launchers actually installed (Attract-Mode Plus, RetroArch, EmulationStation..., LXDE) and *FliperOS Setup* itself. Change it later in Setup > Games > Frontend.
+**First boot:** nothing to choose for what opens at power on: it is the FliperOS frontend (change it later in Setup > Games > Frontend). A short wizard gets the cabinet ready:
 
-Right after it, the first boot installs the web panel's **Live screen** and turns it on (go2rtc from its GitHub, a pinned version checked by sha256; ffmpeg is already in the image). Without internet it offers the Wi-Fi first; if it still can't download, it says so and the Live screen stays in Setup > Games > Extras > Live screen.
+- **Wi-Fi:** only when the network cable brings no internet and there is a Wi-Fi adapter. It asks again after a failed connection, until you say no (later: Setup > Network Setup).
+- **Controls:** the Button mapping of Setup > Joysticks, which every emulator and the frontend use. A mapping that already exists is kept.
+- **Live screen:** the web panel's Live screen is installed and turned on (go2rtc from its GitHub, a pinned version checked by sha256; ffmpeg is already in the image). If it can't download, it says so and the Live screen stays in Setup > Games > Extras > Live screen.
 
 **FliperOS updates (without a new ISO):** at every boot with internet, before the launcher, tty1 asks the repository whether there are FliperOS updates (`fliperos-update check`, waiting for NetworkManager and, with a cable plugged in or a saved Wi-Fi network, up to 30 s for the connection, since Wi-Fi connects after NetworkManager starts; offline or with GitHub out of reach, the boot goes on as always).
 
@@ -140,7 +142,7 @@ Without a CTM (the cabinet's Radeon R7 240 on the `radeon` driver has only the 2
 
       **Live screen** brings ffmpeg and go2rtc for the cabinet screen live in the web panel and in OBS (see [Web panel](Web-panel)). Choosing an extra that is already installed offers to download it again, which updates it;
     - **Custom games** — games and programs that are not a ROM (a PC game, your own emulator, a script), in groups the frontends show as systems: a group, a name, the command and the video mode (240p, 480i or WIDTHxHEIGHT@HZ). See [Adding games](Adding-games#custom-games);
-    - **Folders** — a **custom folder** for `~/roms`, `~/bios`, `~/media`, `~/splashscreen` or any folder inside them (an emulator, a RetroArch core, a type of art): another folder (an external disk) used in its place. See [ROMs, BIOS and artwork](ROMs#custom-folders);
+    - **Folders** — a **custom folder** for `~/roms`, `~/bios`, `~/media`, `~/nvram`, `~/save`, `~/splashscreen` or any folder inside them (an emulator, a RetroArch core, a type of art): another folder (an external disk) used in its place. See [ROMs, BIOS and artwork](ROMs#custom-folders);
     - **Downloader** — **ROM/CHD MAME torrent** (from a romset magnet link and a CHD one, only what the ROM Cleaner filter chooses, through Transmission), **Free games** (open-source homebrew) and **Download BIOS** (the BIOS the games in your folders lack, checked each time the menu opens). See [ROMs, BIOS and artwork](ROMs);
     - **Cleaner** — **MAME ROM Cleaner** and **MAME CHD Cleaner**: filter a MAME romset (for GroovyMAME, Flycast, SM2-Emu, Supermodel or MAME 2010 — the MAME 3D, for the PlayStation-based arcade games) into the emulator's folder and bring the CHDs of the games that stayed. See [ROMs, BIOS and artwork](ROMs);
     - **Scraper** — covers, screenshots, logos, videos and information for each ROM. See [Scraper](Scraper);
@@ -189,7 +191,9 @@ The game gets a `SIGTERM`, the same as closing it normally, so RetroArch still w
 
 How it works: `systemd-logind` ignores the button (`HandlePowerKey=ignore` in `/etc/systemd/logind.conf.d/fliperos.conf`; by default it would power off at every press), and triggerhappy, which already reads the volume keys, runs `config/fliperos-powerkey` on `KEY_POWER` (`config/fliperos-power.triggers`).
 
-The script finds the open game through the `FLIPEROS_POWERKEY` variable that `fliperos-session` gives what it opens: `frontend` (the game is whatever runs below it), `game` (an emulator opened from the desktop) or `games:FILE` (Fightcade, whose emulators are not its children, lists their PIDs in `FILE`).
+The script finds the open game through the `FLIPEROS_POWERKEY` variable that `fliperos-session` gives what it opens: `frontend` (the game is whatever runs below it), `game` (an emulator opened from the desktop) or `games:FILE` (the game is the PIDs listed in `FILE` and what runs below them). Fightcade, whose emulators are not its children, and the FliperOS frontend, whose other children (the video player, the scraper) are not games, use `FILE`. `hold` in it means the button does nothing while that game is open (the FliperOS frontend's Power closes game option, off).
+
+**Shutting down.** No service holds the reboot or the power off for long: every system and user service that doesn't stop on `SIGTERM` gets `SIGKILL` after 10 seconds (`DefaultTimeoutStopSec=10s` in `/etc/systemd/system.conf.d` and `user.conf.d`, `config/fliperos-stop-timeout.conf`), instead of systemd's 90. The session on tty1 has the same 10 seconds. Only applying a pending update at power off gets more (20 minutes, in its own unit).
 
 **Volume keys:** the keyboard's volume keys (or those of a panel encoder programmed to send them) work on any screen — emulator in KMS, desktop, console.
 
