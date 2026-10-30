@@ -25,13 +25,19 @@ It shows the same thing as the [Web panel](Web-panel), from the same code:
 
 It pauses while a game is open. A game is tried once every 30 days (what a source does not have stays missing): `~/.local/share/fliperos/scrape-state.json`. Tab > Frontend options shows a progress bar, how many games are left and the torrents' progress.
 
-Genre, controls and buttons show with Arcadeflow's icons when Arcadeflow has been downloaded (it can't ship in the image). In the list they come without text, in two rows: the genre with the number of players beside it, then the control (a pistol for light-gun games, which Arcadeflow has no icon for) with the buttons.
+Genre, controls and buttons show with Arcadeflow's icons when Arcadeflow has been downloaded (it can't ship in the image). In the list they come without text, in one row: the genre, the number of players, the control (a pistol for light-gun games, which Arcadeflow has no icon for) and the buttons. They shrink a little when the row doesn't fit.
 
-**Controls.** A guide shows them each time the frontend opens; any button closes it.
+Below them, out of commercial mode, the list shows the game's synopsis (the start of its arcade-history text, saved by the scrape in `~/media/info`), scrolling slowly upwards with a transparent fade at the top and the bottom. It starts two seconds after the cursor stops on the game, and goes around from the end to the start. Console games have no synopsis, and with the monitor upright there is no room for it. In commercial mode the coin indicator takes its place.
+
+**Controls.** The first time the frontend opens, it starts in **Frontend controls** (below), so you can say what each button does; back leaves it. From then on, a guide shows the controls each time the frontend opens; any button closes it.
+
+The guide draws the controls as Frontend controls left them: the joystick and the panel buttons in the panel's shape, each button in its function's colour, both centred in the window. A button with no function is left out of the drawing, and so is the joystick when no direction has one.
+
+These are the defaults:
 - Up and down move through the games; past the last one comes the first again, and before the first the last (holding stops at the end, the next press goes around). Holding speeds up, and after 3 seconds the letter mode starts: the letter big in the middle of the screen, the cursor jumping from letter to letter (slowly at first, faster after a short hold).
   - The letter mode stays after letting go: each tap of up or down moves one letter.
   - Two seconds without touching anything (or any other button) end it, on the first game of that letter.
-- Left and right change the game list (each games folder, and Arcade with all the arcade folders together); the screen slides to the new one. Each game list remembers where the cursor was, also after the frontend is closed or the cabinet turned off. In the grid they move through it, and change the game list only when the chosen game already touches that side; a tab below the thumbnails names the next one.
+- Left and right change the game list (each games folder, and Arcade with all the arcade folders together); the screen slides to the new one. A strip of tiles shows the lists around the chosen one: each tile has the system's written logo (the same as the marquee's, from the Arcadeflow theme, made once and kept in `~/.cache/fliperos/syslogo`), filling 80% of a tile as wide as the logo needs, with the emulator's icon sitting on the bottom right corner; under it, the number of games. Without Arcadeflow, or a system it doesn't know, the tile is square with only the emulator's icon, and the list's name is written under it. The same logo also replaces the list's name at the top of the screen. Each game list remembers where the cursor was, also after the frontend is closed or the cabinet turned off. In the grid they move through it, and change the game list only when the chosen game already touches that side; a tab below the thumbnails names the next one.
 - Button 1 opens the game's menu: Play, Favourite and "+". The "+" page has the game's information from the Arcade Database, saved on the cabinet, in two pages. The first has the cover, year, genre, players and control, the player 1 buttons drawn on the panel where **Buttons layout** puts them (with their colour and what they do, the same drawing as the controls guide; the joystick directions are left out) and the game's description. A blinking arrow on the right leads to the second: the game's pictures, maker, series, screen, status, language, set and rating, and the rest of the arcade-history.com text (Technical, Trivia...). A value too long for its line shows with "..." and then scrolls inside it, like a marquee.
 - Button 2 goes back; from the list, it asks whether to return to the FliperOS menu.
 - Buttons 3 and 6 move a page up and down. Button 4 marks or unmarks the favourite. Button 5 opens the filters; the filter belongs to the romlist (each one keeps its own, and changing romlist brings back its filter).
@@ -44,8 +50,19 @@ Genre, controls and buttons show with Arcadeflow's icons when Arcadeflow has bee
   Under them come the **frontend options**. The game options and the frontend options are one list that scrolls with the chosen line (always whole lines, never cut in half), with the Auto scrape box fixed at the bottom; the card is 200 pixels tall, so it fits on the tube. Each option is saved at once in `~/.config/fliperos/frontend.json`:
   - **View**: list, full screen or grid, with left and right (Start also switches it).
   - **Show clones** and **Hidden games** (the list of hidden games; button 1 brings one back).
-  - **Exit key**: the keyboard key that closes the game. Button 1 asks for it: press it within 8 seconds; button 2 on a controller cancels. A key the panel itself sends (a keyboard encoder) is refused, since each button does one thing. Left, right or the Delete key turns it off.
-  - **Exit buttons**: panel buttons that close the game when held together for a second. Button 1 asks for them: hold two or more together for a second. Left, right or the Delete key turns it off. In commercial mode the coin can't be one of them.
+  - **Frontend controls**: a screen with the frontend's functions (games up and down, list left and right, select, back, page up and down, favourite, filter, view mode and game options). Each one has a **Panel** column and a **Keyboard** column; left and right switch between them.
+
+    Select asks for the new one: press the panel control (a button, a direction or Start) or the key. A button or key that another function already had swaps: that function gets the old one. The same one again, or Delete, leaves the function with none; any function can have none.
+
+    Nothing pressed for 8 seconds keeps it as it was (Esc, or the panel's back button when choosing a key, cancels). The last line has **Reset** and **Save** side by side (left and right). Reset brings back the functions' defaults (the exit shortcut and the panel layout stay); **Save** saves and leaves the screen, like back. Each change works at once and is saved in `frontend.json` (`controls`).
+
+    **Exit game** is the shortcut that closes the open game. In the Panel column, select asks for the buttons: hold two or more together for a second, and in a game the same buttons held for a second close it. In commercial mode the coin can't be one of them. In the Keyboard column, select asks for the key: press it within 8 seconds (back on the panel cancels).
+
+    A key the panel itself sends (a keyboard encoder) is refused, since each button does one thing. Delete turns either one off.
+
+    **Panel layout** (left and right) is the shape of the panel that the guide draws: **6 buttons** in two rows (where Buttons layout puts them), **4 in line** like a Neo Geo MVS, **3 in line**, **2 in line** or **2 stacked**. The guide draws only the buttons that shape has, and in this screen a button it doesn't have shows dimmed (its function then works only from the keyboard).
+
+    The coin stays the coin (commercial mode). A key that the panel itself sends (a keyboard encoder: the `k:` entries of the Button mapping, or MAME's keys without them) can't be a keyboard key. Leaving the screen with select or back off the panel shows a warning: without them the menus only open from the keyboard.
   - **Power closes game**: on (the default), the cabinet's power button closes the open game; off, it does nothing while a game is open. With no game open it always powers off.
   - **Commercial mode** and, with it on, **Minutes per coin** (1 to 60, left and right).
 
@@ -107,7 +124,8 @@ The events below are the ones of Pixelcade's own EmulationStation scripts ([alin
   In **Attract-Mode Plus**, through FliperOS's *Pixelcade* plugin, which is copied to `~/.attract/plugins` and turned on in `plugins.cfg`. Pegasus has no event hooks, so it only shows the game that was opened.
 
   The service writes these frontend settings at every boot; if the frontend is open at that moment, they wait for the next boot.
-- **Screensaver**: when the screensaver of ES-DE (`screensaver-start` and `screensaver-end` scripts) or Attract-Mode Plus starts, the marquee goes into Pixelcade's attract mode, a playlist you set up on the settings page. When it ends, the marquee shows the selected game or system again.
+- **Screensaver**: when the FliperOS frontend is idle for 30 seconds, or the screensaver of ES-DE (`screensaver-start` and `screensaver-end` scripts) or Attract-Mode Plus starts, the marquee plays the FliperOS logo animation (the same as the ZeDMD's, copied to `~/pixelcade/console/fliperos-idle.gif`). Without it, the marquee goes into Pixelcade's attract mode, a playlist you set up on the settings page. When it ends, the marquee shows the selected game or system again.
+- **FliperOS menu**: in the menu that opens when the frontend closes, the marquee follows the cursor. Each of the five items has its own animation in the style of the default logo: a synthwave sun with an animated icon and the item's name in neon chrome, with glitches. The items are **FRONTEND** (a joystick), **SETUP** (two gears), **DESKTOP** (a monitor with windows and a mouse), **SHELL** (a terminal typing) and **POWER** (the power symbol pulsing). Entering an item keeps its animation through the submenus. The graphic Setup sends each move of the cursor (`fliperos-pixelcade menu ITEM`); the text Setup sends the item when you enter it. The ZeDMD, the Pixelcade, the web panel's preview and the OBS page all play it (`tools/marquee-logo-anim.py`, `marquee-menu-ITEM.gif` among the web panel's files).
 - **Achievements**: with RetroAchievements turned on in RetroArch (`cheevos_enable = "true"`), each unlocked achievement shows on the marquee, and then the game's marquee comes back.
 
   RetroArch has no event for this, so `fliperos-kms-run` opens it with `--verbose` and the helper reads the `[RCHEEVOS] Awarding achievement` lines from `/opt/fliperos/logs/retroarch.log`. In debug mode the log goes to the screen and no achievement is shown.
@@ -115,6 +133,13 @@ The events below are the ones of Pixelcade's own EmulationStation scripts ([alin
 
   The udev rule keeps it out of NetworkManager and starts `fliperos-pixelcade-lcd@<interface>.service`, which gives the card the address `169.254.100.2` (the LCD is `169.254.100.1`), sets `lcdMarquee` and `lcdUsbConnected` in `~/pixelcade/pixelcade.ini`, writes the LCD's name there and restarts the service. This is what Pixelcade's installer does; it has not been tested with an LCD marquee yet.
 - **Visual Pinball**: a program whose name starts with `vpinball` draws the display itself, over the same serial port. When it opens, `pixelweb` (and `dmdserver`) close and let go of the port; when it ends, the services open them again. FliperOS doesn't ship Visual Pinball.
+- **Changing the system in the FliperOS frontend**: when you switch the game list (left and right), the system's written logo (NAOMI, ATOMISWAVE, SEGA MODEL 3...) slides in on the marquee from the side the list moved to, with the previous one leaving, and blinks twice. It is the same slide as the frontend's screen.
+
+  The logos are the ones of the Arcadeflow's displays menu: each is a character of the theme's font, drawn when needed by `fliperos-syslogo` from `~/.attract/layouts/Arcadeflow` (the Setup downloads the theme; Arcadeflow has no license, so none of it is in the image). Without the theme, or for a system that isn't in it, the marquee shows the system's art as before.
+
+  The ZeDMD gets the frames straight from `fliperos-dmd slide`. The Pixelcade only shows files, so the logo goes in a GIF in `~/pixelcade/console` (`fliperos-logo-*`, replaced at each switch). `fliperos-syslogo export DIR` writes every logo as a PNG.
+
+  The marquee preview of the [web panel](Web-panel) and the marquee page for OBS draw the same logo with the same slide and blinks (the panel serves it as a PNG, `/api/marquee/logo?name=`), as long as **marquee_overlay** is on; the preview turns it on by itself.
 - **Systems**: the arcade folders (`mame`, `naomi`, `naomi2`, `atomiswave`, `model2`, `model3`, and the MAME and FBNeo cores) use Pixelcade's `mame` artwork. The RetroArch cores go by their system (`snes`, `genesis`, `psx`...). Other folders go by their name.
 
 ### DOFLinx (effects during the game)
@@ -146,8 +171,10 @@ Pixelcade and ZeDMD can be installed together. The high scores need hi2txt and J
 
   It looks in `~/media` in this order: `dmd/<games folder>/<rom>.png` or `.gif` (`dmd/mame/sf2.gif`; the same folders as `~/roms`) (art made for the display; GIFs play animated), then the scraped `marquee` and `logo` images (**Setup > Games > Scraper**).
 
-  Without any picture it shows the game's name, taken from the Attract-Mode or ES-DE game list, scrolling when it doesn't fit. A system picture goes in `~/media/dmd/<system>.png`.
-- **Screensaver and startup**: during the frontend's screensaver the display cycles through the pictures in `~/media/dmd` and `~/media/marquee`, in random order, 8 seconds each. When the service starts it plays a looping 3D animation of the FliperOS logo: the letters fly in out of a warp, flip one by one like a pinball flipper, then the whole word spins, with glints and sparkles. It goes on until the first game or system event. `tools/zedmd-logo-anim.py` renders it (`config/zedmd-fliperos.gif`, 128x32, about 8 seconds).
+  Without any picture it shows the game's name, taken from the Attract-Mode or ES-DE game list. A name that doesn't fit in one line keeps scrolling in big letters until the next event, like an LED sign; the web panel's marquee preview and the OBS page do the same. A system picture goes in `~/media/dmd/<system>.png`.
+- **Screensaver and startup**: when the service starts, and whenever the frontend is idle, the display plays a looping 3D vector animation in two flat colors (cyan and magenta) on black, with 1-pixel lines: the screen opens like a CRT, the camera dives through a wireframe tunnel with spinning wireframe cubes, and out of a flash of light the FliperOS letters appear as extruded line art, each one spinning like a coin while it is drawn, over a scrolling floor. The word sways, a scan line swaps the two colors, it makes a full turn to show its depth, and it flies back into the distance as the screen closes. It goes on until the next game or system event. `tools/zedmd-vector-anim.py` renders it (`config/zedmd-fliperos.gif`, 128x32, 8 seconds).
+
+  **Idle** means 30 seconds without pressing a button in the FliperOS frontend (`FLIPEROS_IDLE_SECONDS`, 0 turns it off). The first press brings back the logo of the selected system. ES-DE and Attract-Mode Plus start the same animation with their own screensaver timers. The pictures in `~/media/dmd` and `~/media/marquee` are no longer cycled; `fliperos-dmd attract art` still does it.
 - **Artwork**: Pixelcade's artwork is licensed only for Pixelcade hardware, so FliperOS doesn't use it on the ZeDMD.
 
 ### ZeDMD firmware version

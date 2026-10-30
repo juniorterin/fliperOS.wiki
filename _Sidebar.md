@@ -3,6 +3,8 @@
 Using it
 
 - [Video cards](Video-cards)
+- [Monitors](Monitors)
+- [Black screen](Black-screen)
 - [Install](Install)
 - [Installed system](Installed-system)
 - [Web panel](Web-panel)
