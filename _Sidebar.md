@@ -18,6 +18,7 @@ Using it
 - [Adding games](Adding-games)
 - [Controls](Controls)
 - [Desktop and theme](Desktop)
+- [Linked cabinets](Linked-cabinets)
 - [Latency](Latency)
 - [Multiple monitors](Multiple-Monitors)
 - [DIY hardware](DIY-hardware)

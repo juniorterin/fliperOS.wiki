@@ -166,6 +166,7 @@ The clock comes from the network (`systemd-timesyncd`). On the first test on the
 | `config/zshrc`, `config/fliperos-tty1`, `config/fliperos-menu` | The user's zsh; tty1 flow (first boot, launcher, the menu loop); from the shell back to the menu |
 | `config/fliperos-atom15`, `tools/atom15-hook.asm`, `tools/atom15-check.py`, `fliperos-setup/lib/atom15.sh`, `fliperos-setup/screens/atom15.sh`, `config/fliperos-atom15-guard.service` | ATOM-15 in the card's BIOS (Video Setup > Card firmware): the patch, backup, flash and the test at the next boot |
 | `config/fliperos-padkeys`, `config/fliperos-padkeys.service` | Controller as keyboard in the setup menus |
+| `config/fliperos-osd`, `config/fliperos-osd.service` | The on-screen menu over games and frontends: volume, 480i filter, geometry and colour |
 | `config/fliperos-calibrate` | GunCon 2 and wheel/pedals/analog calibration (Setup > Joysticks) and its reapplication by udev |
 | `config/fliperos-roms`, `config/smb.conf`, `config/flycast-emu.cfg` | Folders in `~` (`roms`, `bios`, `media`, `nvram`, `save`, `config`); Samba (FliperOS, roms, bios, media, nvram, save, config); initial Flycast settings |
 | `config/fliperos-controllers`, `config/fliperos-controllers.service` | Completes SDL2's (and Flycast's) automatic mapping of connected controllers |
@@ -184,6 +185,7 @@ The clock comes from the network (`systemd-timesyncd`). On the first test on the
 | `packaging/` | Frontend `.deb`s and the APT repository |
 | `tests/`, `tools/` | Tests and verification tools |
 | `README.md`, `docs/wiki/` | The summary and the full documentation: the pages of this wiki, kept next to the code |
+| `tools/telegram-post.py`, `docs/telegram/` | Posts each release in the Telegram group (t.me/fliperos15khz): `docs/telegram/VERSION.md` has the messages with pictures and how each new feature works; the Release workflow calls it |
 | `tools/wiki-publish.sh`, `tools/render-docs.py` | Publishes `docs/wiki` to the GitHub wiki; builds `fliperos-doc.html` (everything in a single file, for offline reading) |
 | `CHANGELOG.md`, `tools/release-publish.sh` | What changed in each version, in the format of GroovyArcade's releases; publishes the audited ISO to GitHub Releases with the version's section |
 | `docs/wikipedia/FliperOS.wiki` | Draft of a Wikipedia article, in wikitext; its references point to the pages in `docs/wiki` |
