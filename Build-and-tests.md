@@ -4,12 +4,12 @@ Always in Docker (`CLAUDE.md` forbids chroot with the host's `/dev` on WSL).
 
 ```powershell
 docker build -f Dockerfile.fliperos -t fliperos-builder .
-docker run --rm --privileged --mount "type=bind,source=$PWD/output,target=/output" fliperos-builder bash /build/fliperos-mkiso.sh --output /output/fliperos-0.20.iso
+docker run --rm --privileged --mount "type=bind,source=$PWD/output,target=/output" fliperos-builder bash /build/fliperos-mkiso.sh --output /output/fliperos-0.22.iso
 ```
 
 | Option | Effect |
 | --- | --- |
-| `--skip-groovymame`, `--skip-retroarch`, `--skip-flycast`, `--skip-pcsx2`, `--skip-supermodel` | Leaves the emulator out of the image (the compiled ones take minutes to hours; GroovyMAME and PCSX2 are the official releases) |
+| `--skip-groovymame`, `--skip-retroarch`, `--skip-flycast`, `--skip-pcsx2`, `--skip-supermodel` | Leaves the emulator out of the image (the compiled ones take minutes to hours; PCSX2 is the official release; GroovyMAME is a package compiled once) |
 | `--skip-skyscraper` | Without the Setup's Scraper |
 | `--skip-switchres` | Without Switchres: no per-monitor EDIDs, geometry or EDID boot entries |
 | `--skip-input-drivers`, `--skip-wheel-drivers` | Without the input drivers (GunCon 2 and wheels), or only without the wheel ones. By default `guncon2`, `hid-tmff2` (Thrustmaster T150/T300/TX/T248...) and `new-lg4ff` (Logitech with full force feedback, replacing `hid-logitech`) ship, through DKMS — validated on the cabinet's 6.18 |
@@ -24,7 +24,7 @@ Audit of the generated ISO (read-only): checks the boot menu, kernel, setup file
 
 ```powershell
 docker build -t fliperos-vmtest -f tools/Dockerfile.vmtest tools
-docker run --rm -v "${PWD}:/w:ro" -w /w fliperos-vmtest bash tools/verify-iso.sh /w/output/fliperos-0.20.iso
+docker run --rm -v "${PWD}:/w:ro" -w /w fliperos-vmtest bash tools/verify-iso.sh /w/output/fliperos-0.22.iso
 ```
 
 ## Release
@@ -37,8 +37,8 @@ Every new ISO goes to GitHub [Releases](https://github.com/juniorterin/fliperOS/
 4. Tag the version and push the tag (the name is the version, without "v"):
 
    ```powershell
-   git tag 0.20
-   git push origin 0.20
+   git tag 0.22
+   git push origin 0.22
    ```
 
 Pushing the tag triggers the GitHub Actions **Release** workflow (`.github/workflows/release.yml`). It checks that the tag is `FLIPEROS_VERSION` and that `CHANGELOG.md` has its section, builds the frontends repository (`Dockerfile.packages`) and generates the ISO with the same `Dockerfile.fliperos` as the local build.
@@ -47,14 +47,14 @@ Then it publishes through `tools/release-publish.sh`, with the workflow's own to
 
 If it fails, `fliperos-mkiso.log` is kept as a workflow artifact. Run by hand (*Actions > Release > Run workflow*), it generates the ISO of the current version and keeps it as an artifact for 3 days, without publishing.
 
-To redo a version that was just tagged, move the tag and push it again (`git tag -f 0.20`, `git push -f origin 0.20`): the build of the old tag that is still running is cancelled, and its release, if it was already published, is replaced.
+To redo a version that was just tagged, move the tag and push it again (`git tag -f 0.22`, `git push -f origin 0.22`): the build of the old tag that is still running is cancelled, and its release, if it was already published, is replaced.
 
 To publish an ISO generated here, in the audit container:
 
 ```powershell
 docker build -t fliperos-vmtest -f tools/Dockerfile.vmtest tools
 docker run -it --rm -v fliperos-gh:/root/.config/gh fliperos-vmtest gh auth login
-docker run --rm -v "${PWD}:/w:ro" -v fliperos-gh:/root/.config/gh -w /w fliperos-vmtest bash tools/release-publish.sh /w/output/fliperos-0.20.iso
+docker run --rm -v "${PWD}:/w:ro" -v fliperos-gh:/root/.config/gh -w /w fliperos-vmtest bash tools/release-publish.sh /w/output/fliperos-0.22.iso
 ```
 
 `gh auth login` is a one-time step: the login stays in the `fliperos-gh` volume.
@@ -76,9 +76,9 @@ The packages left with nothing depending on them once the `-dev` are gone (Qt SV
 
 The apt cache and lists also go, as does the out-of-scope firmware (Mellanox, Marvell Prestera, Qualcomm, QLogic), through a dpkg `path-exclude` so an update doesn't bring it back. The GPU firmware stays, NVIDIA's included: nouveau needs it to accelerate the newer cards. The squashfs is xz.
 
-Wine, Steam and Heroic aren't in the image: Setup > Games > Extras installs them (`config/fliperos-extras`). If the ISO goes over 2 GiB, it is split into 1900 MiB parts (`fliperos-0.20.iso.001`, `.002`...), and the release text gets the instructions to join them (`copy /b` on Windows, `cat` on Linux).
+Wine, Steam and Heroic aren't in the image: Setup > Games > Extras installs them (`config/fliperos-extras`). If the ISO goes over 2 GiB, it is split into 1900 MiB parts (`fliperos-0.22.iso.001`, `.002`...), and the release text gets the instructions to join them (`copy /b` on Windows, `cat` on Linux).
 
-Also published: `fliperos-0.20.sha256` (the whole ISO and each part) and `fliperos-0.20-pkglist.txt` (package, version and architecture of what's in the image).
+Also published: `fliperos-0.22.sha256` (the whole ISO and each part) and `fliperos-0.22-pkglist.txt` (package, version and architecture of what's in the image).
 
 `--prerelease` marks it as a pre-release; `--to FOLDER` only prepares the files and the text (`notes.md`), without touching GitHub; `--notes VERSION` shows the version's text.
 
@@ -88,10 +88,12 @@ Each release is also posted in the group [t.me/fliperos15khz](https://t.me/flipe
 
 The file is a list of messages separated by a line with only `---`. In each one, a line made of `!`, `[]` and a path in parentheses, such as `(website/public/screenshots/gui/video.webp)`, puts a picture (the path starts at the repository root; an animated WebP or a GIF goes as an animation), and the rest is the text, with `**bold**`, `` `code` ``, `[links](https://...)` and `- ` lists. With a picture, the text is its caption (up to 1024 characters; longer, it goes before the picture as a message); without one, it is a message of up to 4096.
 
+A picture never goes out stretched. A 15 kHz capture with more than twice as many dots per line as lines (640x240, 2560x240, or 240x640 turned on its side) is a 4:3 picture of wide dots, so the script posts it with the lines doubled at 4:3 (3:4 when vertical), and the dry run prints the size that will be posted.
+
 Every message is in Portuguese and English: its text has a part starting with a `🇧🇷` line and another starting with a `🇺🇸` line, and the script refuses the file without both. The network updates follow the same rule: next to `updates/notes/NNNN.md` (English, shown on the cabinet), `updates/notes/pt-BR/NNNN.md` has the same notes in Portuguese, and `tools/make-update.sh` refuses an update without it (unless `docs/telegram/update-NNNN.md` exists).
 
 ```sh
-python3 tools/telegram-post.py --dry-run 0.20   # checks the file and the images, sends nothing (needs python3-pil)
+python3 tools/telegram-post.py --dry-run 0.22   # checks the file and the images, sends nothing (needs python3-pil)
 ```
 
 That file is optional: without it, the group gets the version's section of `CHANGELOG.md` as it is (technical, no pictures), cut into messages of up to 4096 characters. The **Release** workflow checks the text with the dry run before it starts the build, and when the release is published it calls the **Telegram** workflow (`.github/workflows/telegram.yml`), which runs `tools/telegram-post.py`. To post again without rebuilding the ISO, run it by hand (*Actions > Telegram > Run workflow*, with the version; *dry run* only checks). With the version `all` it posts every version of the changelog, oldest first (`--backfill`), which is how the group gets the history. It needs the repository secret `TELEGRAM_BOT_TOKEN`, the token of a bot created in @BotFather and added to the group as an administrator; without it nothing is posted and the workflow only warns. The destination is the variable `TELEGRAM_CHAT_ID`, and `@fliperos15khz` when it is not set. A tag that is moved and redone posts again.
