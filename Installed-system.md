@@ -69,7 +69,7 @@ An install older than this system gets it with `curl -fsSL https://raw.githubuse
 
 Up and down pick a setting and left and right change it while you look at the tube. Space hides the bar, Enter keeps the settings and Esc goes back to the previous ones. **Settings in numbers** changes each setting by its number (it also works over SSH), and **Back to the defaults** clears them all, the RGB range included (it goes back to the card's own default).
 
-<a id="scanlines"></a>**Scanlines** (Setup > Video Setup, only with a 31 kHz monitor). A 31 kHz tube shows a 240-line game with every line doubled, so it has no dark gaps between lines like a 15 kHz tube. Turned on, the last screen line of each game line gets darker in every OpenGL and Vulkan game, through the same layers as the flicker filter. A change counts at once, even with a game open.
+<a id="scanlines"></a>**Scanlines** (Setup > Video Setup, only with a 31 kHz monitor). A 31 kHz tube shows a 240-line game with every line doubled, so it has no dark gaps between lines like a 15 kHz tube. Turned on, the last screen line of each game line gets darker in every OpenGL and Vulkan game, through the same layers as the flicker filter. A change counts at once, even with a game open. The [on-screen menu](#on-screen-menu) also turns them on and off over a game.
 
 The settings are saved in `fliperos.conf` as `scanlines=on` and `scanlines_NAME=`:
 
@@ -108,6 +108,7 @@ Hold **Start and Down** for a second, or press **Pause** on a keyboard or **Play
 
 - **Volume**. The volume keys of a keyboard or of a panel also show a bar for 2 seconds, without taking the controls or opening the menu.
 - **Interlaced filter**: off, light, medium or strong for the program on screen. It only shows in an interlaced mode (any size: 480i, 448i, 576i...), and the change counts on the next frame.
+- **Scanlines**: on or off, only with a 31 kHz monitor. The same switch as [Video Setup > Scanlines](#scanlines), for every game; it counts with the game open.
 - **Geometry**: horizontal size and position, and vertical position, with a frame and a cross over the picture. The title says which resolution is being adjusted (`GEOMETRY 640x480i`, `GEOMETRY 320x240p`), because each resolution has its own geometry. Each change is on the tube at once. **Save** keeps it for that resolution only, in every game that uses it; **Use the default** takes the resolution back to the geometry of all the others (the `crt_range` of Video Setup > Geometry, or the monitor's preset). Leaving without saving puts the mode back. Switchres stops at what the monitor accepts, and the value on screen goes back to that limit. When a game opens, or changes resolution, in a mode with a saved geometry, the service puts that geometry on the tube within a second.
 - **Colour**: every setting of the colour calibration, and back to the defaults.
 
@@ -154,7 +155,7 @@ To drive it without a controller, write `open`, `close`, `up`, `down`, `left`, `
     In the installation the item only saves the choice, and when the card has the choice and it was not made in Video Setup, the installation asks it before the disk.
 
     Once, the first time the main menu opens, the Setup checks the card: if it runs on the driver that is not the recommended one (and nobody chose it in the Setup or the installation), a popup offers the switch (`screen_amd_driver_check`, `amd_driver_checked=` in `fliperos.conf`);
-  - **Audio Setup** — default card (`/etc/asound.conf`), volume, AlsaMixer, **MAME audio latency** (`audio_latency` in `mame.ini`, 0.0 to 50.0, 0 = default; GA's "Audio Latency MAME") and a sound test, and the **Volume leveler**, off by default: on, every system goes through a compressor (SC4 from `swh-plugins`, a LADSPA plugin in the ALSA `default`, `/etc/asound.conf`) that brings loud and quiet systems closer to the same volume, with no lookahead and so no added delay; on an image without `swh-plugins` the Setup offers to install it.
+  - **Audio Setup** — default card (`/etc/asound.conf`), volume, AlsaMixer, **MAME audio latency** (`audio_latency` in `mame.ini`, 0.0 to 50.0, 0 = default; GA's "Audio Latency MAME") and a sound test. The Volume leveler that it had up to update 58 is gone: it did not level as it should, and together with the live screen sound it made ALSA abort every program that opens the sound (the graphical menu too); update 59 takes it out of `/etc/asound.conf` where it was on.
 
     As in GA, the volume moves `Master`/`Front`/`Speaker`/`Headphone` and leaves `PCM` at maximum (a card with only `PCM` uses `PCM`).
 
