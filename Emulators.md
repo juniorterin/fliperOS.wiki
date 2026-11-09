@@ -194,7 +194,7 @@ It is made to flicker: one-pixel stripes and a checkerboard, small text, thin fr
 | RetroArch PS1, SNES, Mega Drive, FBNeo | `interlace 0` in the core's own `switchres.ini` | `interlace 1` | Interlaced filter |
 | RetroArch MAME 2010 | the same, `interlace 0` (the shipped file) | `interlace 1` | 640x240 |
 | Fightcade Flycast | its Flycast matches at 640x240 | 640x480, with or without the filter (picom, see below) | 640x240 |
-| Desktop | none (the resolution comes from Screen Resolution) | picom with or without the filter | Interlaced filter |
+| Desktop | none (the resolution comes from Desktop Resolution) | picom with or without the filter | Interlaced filter |
 | Other programs | none | custom games and anything else in an interlaced mode | Interlaced filter |
 
 The default of each row is what that program already did. The choices are saved in `fliperos.conf`:
@@ -233,7 +233,7 @@ Programs in **Vulkan** (PCSX2, Dolphin, DuckStation and Flycast on `amdgpu`) get
 
 The layer was tested on Mesa's software driver (lavapipe) with the Khronos validation layers on (`tools/vkfps-test.sh`), and on the cabinet's R7 240 (RADV on `amdgpu`) in a real interlaced Xorg. There, one-line stripes gave the expected values at each level, and Flycast and PCSX2 ran in Vulkan with it, at the same speed with and without the filter and with no GPU errors. The level changes from the web panel with the game open. Dolphin and DuckStation have not run with it yet. The software saturation and hue of the colour calibration go through it too, for cards without a colour matrix.
 
-The LXDE desktop draws without OpenGL, so it gets the same filter through **picom** with a window shader (`config/fliperos-desktop-deflicker --watch`, started by `fliperos-lxde`, at the Desktop row's level `deflicker_desktop=`). It checks the screen mode every 2 seconds and runs picom only while it is interlaced, so a change in Screen Resolution counts at once. Ubuntu's own picom autostart (`/etc/xdg/autostart/picom.desktop`, without the shader) would take the screen first, since only one compositor runs at a time: `fliperos-lxde` puts `/etc/fliperos/xdg` first in `XDG_CONFIG_DIRS`, where a `picom.desktop` with `Hidden=true` hides it.
+The LXDE desktop draws without OpenGL, so it gets the same filter through **picom** with a window shader (`config/fliperos-desktop-deflicker --watch`, started by `fliperos-lxde`, at the Desktop row's level `deflicker_desktop=`). It checks the screen mode every 2 seconds and runs picom only while it is interlaced, so a change in Desktop Resolution counts at once. Ubuntu's own picom autostart (`/etc/xdg/autostart/picom.desktop`, without the shader) would take the screen first, since only one compositor runs at a time: `fliperos-lxde` puts `/etc/fliperos/xdg` first in `XDG_CONFIG_DIRS`, where a `picom.desktop` with `Hidden=true` hides it.
 
 Programs in **Wine** are mostly 32-bit, and a 32-bit process can't load the 64-bit library. When Wine is installed from the Extras (the Ubuntu Wine or Wine Staging), the Setup also builds the library for 32 bits (`/usr/local/lib/fliperos/i386/libfliperos-deflicker.so`, with `gcc-multilib` and `libdrm-dev:i386`), and the update rebuilds it when the source changes. When the command runs `wine` or a `.exe`, including a custom game's `bash -c "wine ..."`, `fliperos-x11-client` puts both in `LD_PRELOAD`. The Linux loader skips the one that isn't of the process's kind, and the Wine game gets the filter and the on-screen menu. Games that draw in **Vulkan through DXVK** get the Vulkan layer built for 32 bits as well (`/usr/local/lib/fliperos/i386/libfliperos-vkfps.so`). Its manifest (`config/fliperos-vkfps-i386.json`, a layer of its own name with `library_arch` 32) is only taken by the 32-bit Vulkan loader. `tools/vkfps-test.sh` runs the whole layer test in 32 bits with `ARCH=i386` (lavapipe; Ubuntu has no 32-bit validation layers): the three levels, the on-screen menu, the FPS, the scanlines and the gun flash gave the same values as in 64 bits.
 
@@ -284,6 +284,18 @@ The original folder is not changed: the patch works from a `Patch 4x3` folder in
 
 It opens from the desktop menu (**Games > KOF Final Attack**) or with `fliperos-kof` on a terminal, in its own Xorg at 320x240@60 (`fliperos-kof` in `emulator-modes.conf`). It is not in the frontends' game lists.
 
+## RetroAchievements
+
+**RetroAchievements** in the main menu, right after Start desktop (and the RetroAchievements box in the web panel's Settings) signs in to a free [retroachievements.org](https://retroachievements.org) account once, for every emulator that has achievements: RetroArch, DuckStation, PCSX2, Dolphin and Flycast. It also turns the achievements on or off and switches **hardcore mode** (no save states, rewind or cheats).
+
+The login trades the user and password for the account's token through the site's API (`dorequest.php?r=login2`, the same call the emulators make). The password goes to `curl` on standard input, never on a command line or in a log, and is not saved; only the token is, in `/etc/fliperos/cheevos` (mode 640, the user's group can read it).
+
+- **RetroArch** reads `/etc/fliperos/retroarch/cheevos.cfg`, which `fliperos-kms-run` adds to `--appendconfig`, above `retroarch.cfg` (an update rewrites that one).
+- **DuckStation, PCSX2, Dolphin and Flycast** keep the account in their own ini. `config/fliperos-cheevos` writes it at each launch from `fliperos-x11-run` (`[Cheevos]` in DuckStation's `settings.ini`, `[Achievements]` in `PCSX2.ini` and Dolphin's `RetroAchievements.ini`, `[achievements]` in Flycast's `emu.cfg`), and the Setup writes it right away into the ones that already exist.
+- Without `/etc/fliperos/cheevos` nothing changes: an account made inside an emulator's own menu keeps working. Signing out clears the user and token everywhere.
+
+The Pixelcade/ZeDMD marquee shows each unlocked achievement in RetroArch ([Frontends](Frontends)).
+
 ## Laserdisc (Hypseus Singe)
 
 Laserdisc games live in `/opt/fliperos/roms/hypseus`, which is `~/.hypseus` (over the network: `\\fliperos\FliperOS\roms\hypseus`): the ROM in `roms/<game>.zip`, the laserdisc video in `vldp/<game>/` with the framefile `<game>.txt`, and Singe games in `singe/<game>/`. To open on the CRT (640x240 at 15 kHz, full screen):
@@ -298,6 +310,40 @@ in the console or as a frontend command. Hypseus has no menu of its own (it need
 ## OpenBOR
 
 The games (`.pak`) go in `/opt/fliperos/roms/openbor/Paks` (over the network: `\\fliperos\FliperOS\roms\openbor\Paks`). The **Games > OpenBOR** menu opens OpenBOR's own menu, which lists the paks.
+
+**In the frontends.** The paks are also a system of their own, **OpenBOR**, in the FliperOS frontend (and in the web panel, Attract-Mode Plus, ES-DE and Pegasus), one game per `.pak` (any case: `HFFgp32.PAK` counts). Picking one opens that pak straight away, without OpenBOR's menu, in the pak's own video mode (below). The system shows up once `Paks` has a pak; `Saves`, `Logs` and `v3` next to it are not games and stay out.
+
+**Game information.** A pak has no record of its name, author or year: it is a package of the game's files. `fliperos-openbor-meta` (`config/fliperos-openbor-meta`) reads what is inside each pak (the file table at the end, PAK32 or PAK64) and the frontend shows it:
+
+| From the pak | Where it goes |
+|---|---|
+| The title screen (`data/bgs/title.*`, then `titleb`, `logo`, `select`) | The game's picture, `~/media/snap/openbor/<pak>.png` or `.gif` |
+| Players: the highest `maxplayers` of the modes in `levels.txt` (OpenBOR assumes 2; `single` is 1) | **Players** (the frontend's player filter) |
+| The modes (`set` lines of `levels.txt`: Story, Arcade, Boss Rush...) | **Series** |
+| The resolution (`data/videopc.txt` or `data/video.txt`: `video 400x300`, or modes 0 to 6, 320x240 to 960x540) | **Extra**, and the video mode the game opens in |
+
+An image with almost no colours (the flat backgrounds many paks leave in place of a title) is skipped. The select screen is only a background with "Player Select", so it is not used as a cover. Art already in `~/media` (from the Scraper, or put there by hand) is never replaced.
+
+The rest (the real title, year, developer, genre, description, cover and logo) comes from **ScreenScraper** through the Scraper: **Setup > Games > Scraper** (or the web panel's Scraper page) lists OpenBOR with the other folders (Skyscraper's `openbor` platform, ScreenScraper system 214). After the Scraper runs for OpenBOR, `fliperos-openbor-meta` takes the title, year, developer, genre, players and description from Skyscraper's cache (`~/.skyscraper/cache/openbor`) and puts them over what came from the pak. Everything goes in the FliperOS list `~/.local/share/fliperos/lists/OpenBOR.txt` (the frontend and the web panel read it; Attract-Mode Plus gets a copy) and the description in `~/media/texto/openbor/<pak>.txt`. The list is rewritten when the frontend opens and when the `Paks` folder changes (`fliperos-setup --romlists`). The FliperOS frontend's automatic scrape (Arcade Database, libretro-thumbnails) has no OpenBOR games; ScreenScraper only comes through the Scraper. To see what a pak has: `fliperos-openbor-meta info "My Game.pak"`.
+
+**Video mode.** Each pak opens in its own resolution, adjusted to the monitor (`fliperos-openbor-meta mode`, called by `fliperos-x11-run`):
+
+| Pak | 15 kHz monitor | 25/31 kHz and LCD |
+|---|---|---|
+| Up to 240 lines (320x240) | as is, 60 Hz | as is, 60 Hz |
+| 241 to 288 lines (480x272) | as is, 50 Hz (like PAL) | as is, 60 Hz |
+| 289 to 447 lines (400x300) | 240 lines, 60 Hz (OpenBOR scales the game down) | as is, 60 Hz |
+| 448 lines or more (640x480, 800x600, 960x540) | half the lines, like FliperOS runs 480-line consoles: 640x240 at 60 Hz, 960x270 at 50 Hz; 800x600 (300 lines halved) goes to 800x240 | as is, 60 Hz |
+
+With **Setup > Video Setup > Interlaced hacks** on for OpenBOR, a 15 kHz monitor gets the other column (480 lines, interlaced). Without a pak (the menu, **Games > OpenBOR**), the mode stays the one in `emulator-modes.conf` (320x240).
+
+**Running a pak from the command line.** The `openbor` command takes the pak as its only argument: the full path, or only the file name of a pak that is in `Paks`. In the console (Setup > Exit to shell, on the cabinet), the same line the frontends run:
+
+```sh
+/opt/fliperos/bin/fliperos-x11-run openbor "/home/fliperos/roms/openbor/Paks/My Game.pak"
+```
+
+`fliperos-x11-run` opens an Xorg in the pak's video mode (above); the short form `fliperos-x11-run openbor "My Game.pak"` finds the pak in `Paks`. Without an argument, `openbor` opens the menu, as before. OpenBOR 4 reads the pak from its first argument (`OpenBOR /path/game.pak`); 3.0 doesn't take arguments, so for a pak listed in `v3/paks.txt` the command links `v3/Paks` to `v3/OnePak`, a folder with only that pak, and 3.0 opens it without the menu (it skips the menu when there is one pak).
 
 **Old paks.** OpenBOR is version 4. Many mods were made for 3.0 (build 6391) and stop as soon as they load in 4 (the log in `Logs/OpenBorLog.txt` says *An Error Occurred*, e.g. *Unable to load image file '...gif'*: 4 no longer takes GIF sprites).
 
