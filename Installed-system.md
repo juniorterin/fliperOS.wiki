@@ -106,12 +106,15 @@ Without a CTM (the cabinet's Radeon R7 240 has only the 256-point LUT, on `radeo
 
 Hold **Start and Down** for a second, or press **Pause** on a keyboard or **Play/Pause** on a wireless remote, and a menu opens over the game or the frontend. The game keeps running and stops seeing the controls until the menu closes, which also happens after 20 seconds without a press or when the game closes.
 
-The first page has the volume, **Configuration** with every other setting, and the buttons:
+Under the title, on every page, a small line shows the resolution, the two frequencies and the game's FPS (`640x480i 15.69kHz 60.00Hz  59.9 FPS`). It is read again every second while the menu is open, so a game that changes resolution, or a geometry being adjusted, shows at once.
 
-- **Volume**. The volume keys of a keyboard or of a panel also show a bar for 2 seconds, without taking the controls or opening the menu.
+The first page has **Configuration** with the settings, and the buttons:
+
 - **Configuration**: the settings below, the profile they are saved to, and **Save** and **Back** at the bottom.
 - **Emulator menu**: closes this menu and opens the emulator's own one (RetroArch's Quick Menu, MAME's, Flycast's, the PCSX2 and DuckStation pause menu, the SM2-Emu overlay) by pressing its key on a virtual keyboard. It only shows in an emulator that has a menu.
 - **Close** closes this menu, putting back what wasn't saved, and **Quit** closes the game (SIGTERM, SIGKILL after 5 seconds), like the frontend's Exit game shortcut. Over a frontend there is no Emulator menu nor Quit.
+
+The volume is not in the menu nor in the profiles: the volume keys of a keyboard or of a panel change it and show a bar for 2 seconds, without taking the controls or opening the menu, and the [web panel](Web-panel) has it too.
 
 Inside Configuration:
 
@@ -124,7 +127,7 @@ Inside Configuration:
 The arrows move and change, the first button opens and the second goes back, as in the Setup's menus. In `fliperos.conf`:
 
 - `osd=off` turns it off. It is also in the web panel, in Video, and it stays closed in the frontend's commercial mode;
-- `osd_combo=start+down` is the shortcut, with the controls of the Button mapping;
+- `osd_combo=start+down` is the shortcut, with the controls of the Button mapping (`1:start+2:start` takes them from different players). The frontend changes it and `osd_key` in Frontend controls > OSD MENU;
 - `osd_hold=1.0` is how many seconds to hold them;
 - `osd_key=119,164,201,207` are the keys, as evdev codes: Pause, and the Play/Pause, Pause and Play of a remote. `0` is no key;
 - `geometry_640x480i=1.050:3:-2` is the geometry of one resolution (`WIDTHxLINES` and `p` or `i`): H size, H position and V position. Written by **Save** (`fliperos-setup --geometry set-res|reset-res`); another monitor type or **Reset Geometry** in the Setup erases them all.
