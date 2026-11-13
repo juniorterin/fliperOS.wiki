@@ -58,9 +58,11 @@ These are the defaults:
 
     Nothing pressed for 8 seconds keeps it as it was (Esc, or the panel's back button when choosing a key, cancels). The last line has **Reset** and **Save** side by side (left and right). Reset brings back the functions' defaults (the exit shortcut and the panel layout stay); **Save** saves and leaves the screen, like back. Each change works at once and is saved in `frontend.json` (`controls`).
 
-    **Exit game** is the shortcut that closes the open game. In the Panel column, select asks for the buttons: hold two or more together for a second, and in a game the same buttons held for a second close it. In commercial mode the coin can't be one of them. In the Keyboard column, select asks for the key: press it within 8 seconds (back on the panel cancels).
+    **Exit game** is the shortcut that closes the open game, and **Emulator menu** the one that opens the emulator's own menu (RetroArch's Quick Menu, MAME's menu, Flycast's, the PCSX2 and DuckStation pause menu, the SM2-Emu overlay). Out of the box, like Batocera with Select as the hotkey: **coin + Start** held for a second closes the game, and **coin + button 1** held for a second opens the menu. An emulator with no menu of its own (Supermodel, Dolphin, OpenBOR, Hypseus, KOF, Fightcade) gets the FliperOS [on-screen menu](Installed-system#on-screen-menu) instead.
 
-    A key the panel itself sends (a keyboard encoder) is refused, since each button does one thing. Delete turns either one off.
+    In the Panel/Joypad cell, select asks for the buttons: hold two or more together for a second. They can come from one player, and then any player's same buttons work, or from different players (**P1 START+P2 START**: only those two together). In commercial mode the coin can't be one of them, and turning commercial mode on drops a shortcut that has it. In the Keyboard column, select asks for the key: press it within 8 seconds (back on the panel cancels).
+
+    A key the panel itself sends (a keyboard encoder) is refused, since each button does one thing, and so is the other shortcut's key or buttons. Delete turns either one off.
 
     **Panel layout** (left and right) is the shape of the panel that the guide draws: **6 buttons** in two rows (where Buttons layout puts them), **4 in line** like a Neo Geo MVS, **3 in line**, **2 in line** or **2 stacked**. The guide draws only the buttons that shape has, and in this screen a button it doesn't have shows dimmed (its function then works only from the keyboard).
 
@@ -68,7 +70,7 @@ These are the defaults:
   - **Power closes game**: on (the default), the cabinet's power button closes the open game; off, it does nothing while a game is open. With no game open it always powers off.
   - **Commercial mode** and, with it on, **Minutes per coin** (1 to 60, left and right).
 
-  The exit key and buttons are read alongside the game by `fliperos-buttons hotkey`, without taking anything from it. The frontend closes the game and what runs under it (the X server, the emulator) with SIGTERM, and SIGKILL after 4 seconds.
+  The keys and buttons of both shortcuts are read alongside the game by `fliperos-buttons hotkey`, without taking anything from it. The frontend closes the game and what runs under it (the X server, the emulator) with SIGTERM, and SIGKILL after 4 seconds. For the menu, `fliperos-buttons hotkey` creates a virtual keyboard (uinput, `FliperOS emulator keys`) before the game opens and presses the emulator's menu key on it: F1 in RetroArch, Tab in GroovyMAME and Flycast, Esc in PCSX2, PCSX2x6 and DuckStation, SM2-Emu's `key_overlay` (F10), or the on-screen menu's media key for the others (`fliperos-buttons menu-key PROGRAM` prints it). RetroArch opened this way loses its own Start + Select menu combo, which would open the menu a second before the shortcut closed it.
 
 **Commercial mode** (Tab > Frontend options), for a cabinet that charges by the time played:
 - Without time, the customer can browse the games but not choose one: button 1 shows INSERT COIN.
@@ -82,6 +84,19 @@ These are the defaults:
 The buttons are the panel's own, from Setup > Joysticks > Button mapping (`/etc/fliperos/buttons.map`). Without a mapping, a common pad works, and so does a keyboard encoder in MAME's layout.
 
 A game opened from the frontend gets the screen, the sound and the controls, and counts in Attract-Mode's play statistics (the Most Played filter).
+
+**Achievements badge.** Next to the FAV and PLAYED tags, a game with [RetroAchievements](Emulators#retroachievements) gets a yellow trophy with how many achievements you have and how many the game has (`3/24`). In hardcore mode it counts the hardcore ones, and with all of them the numbers turn yellow. It needs the account's **Web API Key** (retroachievements.org/settings, *Keys*), saved in the RetroAchievements menu or in the web panel.
+
+The badge only shows where the game's emulator gives achievements:
+
+- RetroArch cartridge consoles (NES, SNES, Game Boy, GBA, Mega Drive, N64, PC Engine and the rest the site knows);
+- arcade in FBNeo and MAME 2003-Plus (not GroovyMAME, nor the other MAME cores).
+
+`gui/fecheevos.py` finds the game by the same hash as the emulators (rcheevos): for arcade, the name of the file; for cartridges, the file without its header, also inside a `.zip`. Disc systems (PlayStation, PS2, GameCube, Dreamcast, Sega CD, Saturn, PC Engine CD) have a hash of their own, read from the disc's boot files, also inside a CHD: for them it runs RetroAchievements' `RAHasher` (`/usr/local/bin/RAHasher`, the `fliperos-rahasher` package, built from RALibretro).
+
+In the game menu (button 1 on a game), such a game also has a trophy before the **+**. It opens the list of its achievements, fetched from the site right then: the ones you have first, each with a yellow trophy, then the ones still to get, each with its title, description and points. Up and down go through them, and the selected one scrolls what doesn't fit. Button 1 plays and button 2 goes back to the menu.
+
+The numbers come from the site's Web API: each console's game list with the hashes (once a week), your progress (when the frontend opens) and the game just played (when it closes). They are kept in `~/.cache/fliperos/cheevos`, and everything is fetched in the background: the badge shows up when the answer arrives.
 
 ### Physical media: CDs and DVDs
 
@@ -178,9 +193,9 @@ The events below are the ones of Pixelcade's own EmulationStation scripts ([alin
   The service writes these frontend settings at every boot; if the frontend is open at that moment, they wait for the next boot.
 - **Screensaver**: when the FliperOS frontend is idle for 30 seconds, or the screensaver of ES-DE (`screensaver-start` and `screensaver-end` scripts) or Attract-Mode Plus starts, the marquee plays the FliperOS logo animation (the same as the ZeDMD's, copied to `~/pixelcade/console/fliperos-idle.gif`). Without it, the marquee goes into Pixelcade's attract mode, a playlist you set up on the settings page. When it ends, the marquee shows the selected game or system again.
 - **FliperOS menu**: in the menu that opens when the frontend closes, the marquee follows the cursor. Each of the five items has its own animation in the style of the default logo: a synthwave sun with an animated icon and the item's name in neon chrome, with glitches. The items are **FRONTEND** (a joystick), **SETUP** (two gears), **DESKTOP** (a monitor with windows and a mouse), **SHELL** (a terminal typing) and **POWER** (the power symbol pulsing). Entering an item keeps its animation through the submenus. The graphic Setup sends each move of the cursor (`fliperos-pixelcade menu ITEM`); the text Setup sends the item when you enter it. The ZeDMD, the Pixelcade, the web panel's preview and the OBS page all play it (`tools/marquee-logo-anim.py`, `marquee-menu-ITEM.gif` among the web panel's files).
-- **Achievements**: with RetroAchievements turned on in RetroArch (`cheevos_enable = "true"`), each unlocked achievement shows on the marquee, and then the game's marquee comes back.
+- **Achievements**: with RetroAchievements turned on, each achievement unlocked in RetroArch, Dolphin, PCSX2, DuckStation or Flycast shows on the marquee, and then the game's marquee comes back.
 
-  RetroArch has no event for this, so `fliperos-kms-run` opens it with `--verbose` and the helper reads the `[RCHEEVOS] Awarding achievement` lines from `/opt/fliperos/logs/retroarch.log`. In debug mode the log goes to the screen and no achievement is shown.
+  The emulators have no event for this: `fliperos-cheevos watch` reads the unlocks from their logs and calls `fliperos-pixelcade achievement` ([RetroAchievements](Emulators#retroachievements)). In debug mode the logs of RetroArch, Dolphin and DuckStation go to the screen, so their achievements don't show.
 - **Pixelcade LCD over USB**: the LCD marquee (USB ID `1d6b:3232`, firmware 6.3 or newer) appears as a network card.
 
   The udev rule keeps it out of NetworkManager and starts `fliperos-pixelcade-lcd@<interface>.service`, which gives the card the address `169.254.100.2` (the LCD is `169.254.100.1`), sets `lcdMarquee` and `lcdUsbConnected` in `~/pixelcade/pixelcade.ini`, writes the LCD's name there and restarts the service. This is what Pixelcade's installer does; it has not been tested with an LCD marquee yet.

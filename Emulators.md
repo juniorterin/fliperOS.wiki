@@ -286,15 +286,26 @@ It opens from the desktop menu (**Games > KOF Final Attack**) or with `fliperos-
 
 ## RetroAchievements
 
-**RetroAchievements** in the main menu, right after Start desktop (and the RetroAchievements box in the web panel's Settings) signs in to a free [retroachievements.org](https://retroachievements.org) account once, for every emulator that has achievements: RetroArch, DuckStation, PCSX2, Dolphin and Flycast. It also turns the achievements on or off and switches **hardcore mode** (no save states, rewind or cheats).
+**RetroAchievements** in the main menu, right after Start desktop (and the **System > RetroAchievements** tab of the web panel) signs in to a free [retroachievements.org](https://retroachievements.org) account once, for every emulator that has achievements: RetroArch, DuckStation, PCSX2, Dolphin and Flycast. It also turns the achievements on or off and switches **hardcore mode** (no save states, rewind or cheats). Without an account, *Create an account* opens the site's sign-up page: in the cabinet's own browser (the Downloader's Falkon; the Setup comes back to the RetroAchievements screen when it closes), or in a new tab from the web panel.
 
 The login trades the user and password for the account's token through the site's API (`dorequest.php?r=login2`, the same call the emulators make). The password goes to `curl` on standard input, never on a command line or in a log, and is not saved; only the token is, in `/etc/fliperos/cheevos` (mode 640, the user's group can read it).
 
 - **RetroArch** reads `/etc/fliperos/retroarch/cheevos.cfg`, which `fliperos-kms-run` adds to `--appendconfig`, above `retroarch.cfg` (an update rewrites that one).
 - **DuckStation, PCSX2, Dolphin and Flycast** keep the account in their own ini. `config/fliperos-cheevos` writes it at each launch from `fliperos-x11-run` (`[Cheevos]` in DuckStation's `settings.ini`, `[Achievements]` in `PCSX2.ini` and Dolphin's `RetroAchievements.ini`, `[achievements]` in Flycast's `emu.cfg`), and the Setup writes it right away into the ones that already exist.
 - Without `/etc/fliperos/cheevos` nothing changes: an account made inside an emulator's own menu keeps working. Signing out clears the user and token everywhere.
+- **Web API key** (in the same menu and in the web panel) keeps the account's Web API Key, from retroachievements.org/settings (*Keys*). The frontend needs it for the achievements badge ([Frontends](Frontends)). The Setup checks it against the account's profile (`API_GetUserProfile`), sending it to `curl` on standard input, and it is cleared when you sign out or switch accounts.
 
-The Pixelcade/ZeDMD marquee shows each unlocked achievement in RetroArch ([Frontends](Frontends)).
+Each unlocked achievement shows over the game for 5 seconds, in a bar like the volume one ([On-screen menu](Installed-system#on-screen-menu)): a trophy with a spinning ring, the achievement's title (it scrolls when it doesn't fit) and a green line that empties. The Pixelcade/ZeDMD marquee shows it too ([Frontends](Frontends)).
+
+The emulators' own notifications stay off, so only the bar shows: RetroArch has no on-screen notifications, Dolphin no on-screen messages, PCSX2 and DuckStation get `Notifications = false` and `LeaderboardNotifications = false`, and Flycast `Notifications = no` in `[achievements]` (an option of FliperOS's patch 0006).
+
+`fliperos-cheevos watch`, started by `fliperos-kms-run` and `fliperos-x11-run`, reads each unlock from the emulator's log until the game closes:
+
+- RetroArch, Dolphin and DuckStation: their output in `/opt/fliperos/logs/<program>.log`. RetroArch writes the achievements there only with `--verbose`, which `fliperos-kms-run` adds when they are on. Dolphin needs its *RetroAchievements* log at the Info level (`Logger.ini`).
+- PCSX2: its own `logs/emulog.txt`.
+- Flycast: its release build leaves those log lines out, so patch 0006 writes each unlock to `$FLIPEROS_CHEEVOS_LOG`.
+
+In debug mode the output goes to the screen, not to the log, so RetroArch, Dolphin and DuckStation show no bar.
 
 ## Laserdisc (Hypseus Singe)
 
@@ -322,7 +333,7 @@ The games (`.pak`) go in `/opt/fliperos/roms/openbor/Paks` (over the network: `\
 | The modes (`set` lines of `levels.txt`: Story, Arcade, Boss Rush...) | **Series** |
 | The resolution (`data/videopc.txt` or `data/video.txt`: `video 400x300`, or modes 0 to 6, 320x240 to 960x540) | **Extra**, and the video mode the game opens in |
 
-An image with almost no colours (the flat backgrounds many paks leave in place of a title) is skipped. The select screen is only a background with "Player Select", so it is not used as a cover. Art already in `~/media` (from the Scraper, or put there by hand) is never replaced.
+Until ScreenScraper brings one, the description is made from the pak: *An OpenBOR game for 1 player. Mode: Story. Resolution 400x300.* ScreenScraper's description replaces it; a description from anywhere else (written by hand, or by the Scraper's own lists) is left alone. An image with almost no colours (the flat backgrounds many paks leave in place of a title) is skipped. The select screen is only a background with "Player Select", so it is not used as a cover. Art already in `~/media` (from the Scraper, or put there by hand) is never replaced.
 
 The rest (the real title, year, developer, genre, description, cover and logo) comes from **ScreenScraper** through the Scraper: **Setup > Games > Scraper** (or the web panel's Scraper page) lists OpenBOR with the other folders (Skyscraper's `openbor` platform, ScreenScraper system 214). After the Scraper runs for OpenBOR, `fliperos-openbor-meta` takes the title, year, developer, genre, players and description from Skyscraper's cache (`~/.skyscraper/cache/openbor`) and puts them over what came from the pak. Everything goes in the FliperOS list `~/.local/share/fliperos/lists/OpenBOR.txt` (the frontend and the web panel read it; Attract-Mode Plus gets a copy) and the description in `~/media/texto/openbor/<pak>.txt`. The list is rewritten when the frontend opens and when the `Paks` folder changes (`fliperos-setup --romlists`). The FliperOS frontend's automatic scrape (Arcade Database, libretro-thumbnails) has no OpenBOR games; ScreenScraper only comes through the Scraper. To see what a pak has: `fliperos-openbor-meta info "My Game.pak"`.
 
@@ -332,8 +343,10 @@ The rest (the real title, year, developer, genre, description, cover and logo) c
 |---|---|---|
 | Up to 240 lines (320x240) | as is, 60 Hz | as is, 60 Hz |
 | 241 to 288 lines (480x272) | as is, 50 Hz (like PAL) | as is, 60 Hz |
-| 289 to 447 lines (400x300) | 240 lines, 60 Hz (OpenBOR scales the game down) | as is, 60 Hz |
-| 448 lines or more (640x480, 800x600, 960x540) | half the lines, like FliperOS runs 480-line consoles: 640x240 at 60 Hz, 960x270 at 50 Hz; 800x600 (300 lines halved) goes to 800x240 | as is, 60 Hz |
+| More, divided exactly by 2 or 3 into 200 to 288 lines (640x480, 720x480, 960x540) | the divided size: 320x240 and 360x240 at 60 Hz, 480x270 at 50 Hz | as is, 60 Hz |
+| Any other (400x300, 800x600, 1280x720) | 240 lines, same shape: 320x240, 426x240 (OpenBOR scales the game down) | as is, 60 Hz |
+
+The mode always has the pak's shape: OpenBOR keeps the pak's aspect ratio in full screen (*Preserve Aspect Ratio*, the default in each pak's `.cfg`), so in a mode of another shape it leaves black bars (a 400x300 pak in 400x240 came out 320 pixels wide, seen on the cabinet).
 
 With **Setup > Video Setup > Interlaced hacks** on for OpenBOR, a 15 kHz monitor gets the other column (480 lines, interlaced). Without a pak (the menu, **Games > OpenBOR**), the mode stays the one in `emulator-modes.conf` (320x240).
 
