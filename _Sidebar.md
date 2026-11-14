@@ -46,6 +46,15 @@
 **Emulators**
 
 - [Emulators](Emulators)
+  - [KMS and X11](KMS-and-X11)
+  - [GroovyMAME](GroovyMAME)
+  - [RetroArch](RetroArch)
+  - [Flycast](Flycast)
+  - [Sega Model 2 and 3](Sega-Model-2-and-3)
+  - [PlayStation 2 and Namco 246/256](Namco-246-256)
+  - [OpenBOR](OpenBOR)
+  - [Windows games](Windows-games)
+  - [More emulators](More-emulators)
   - [Fightcade 2](Fightcade-2)
 
 **Controls**
