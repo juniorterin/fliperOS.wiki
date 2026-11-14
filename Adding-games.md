@@ -241,61 +241,15 @@ Each system is a `<system>` block in `~/ES-DE/custom_systems/es_systems.xml`:
 
 ## Custom games
 
-The quick way for a game or program that is not a ROM (a PC game through Wine, a native Linux game, your own emulator with one game, a script): **Setup > Games > Custom games**.
+A game or program that is not a ROM (a PC game for Windows or Linux, your own emulator, a script) goes in **Setup > Games > Custom games**, in groups the frontends show as systems. There are three ways:
 
-Each entry has a **group**, a **name**, the **command** (as you would type it in a terminal) and the **video mode**: 240p (640x240), 480i (640x480, interlaced on a 15 kHz monitor) or any `WIDTHxHEIGHT@HZ`.
+- **Install a package**: put `<game>.fliperos-customgame.zip` in `~/roms/custom` (or in a group folder) and install it from the Setup.
+- **Create a package** from a game folder, step by step, with the picture, video, text, video mode and controller map.
+- **By its command**: a name, a command line and the video mode.
 
-The frontends show each group as a system and each entry as a game in it, and the entry can also be the game that opens at boot (Setup > Games > Frontend).
+Windows games run in PortProton, downloaded the first time one is added; games that only take the keyboard get **Controller configuration** in the on-screen menu.
 
-Saving a new entry also makes a **sample picture, video, text and logo** for it, with its name and random colours, so the game already shows up with art in the frontends (`gui/custom-media.py`). The picture, the video and the text say which file to replace, in `~/media` (the network share `\\fliperos\media`), named like the entry: `snap/custom/<group>/<name>.png` (picture), `preview/custom/<group>/<name>.mp4` (video, 4 seconds), `texto/custom/<group>/<name>.txt` (the description) and `logo/custom/<group>/<name>.png` (the name with an outline on a transparent background). `box/` and `marquee/` work the same way. JPG and WebP work too, and the video can also be MKV or WebM. A sample is only made for a kind the game doesn't have yet in any of these formats (your `.jpg` is never hidden behind a sample `.png`), and the last message of the Setup lists the paths. The Setup notes the samples it made, with their checksums, in `~/media/.custom-samples`. Renaming an entry or moving it to another group takes your own media along to the new name, and makes new samples, since the old ones show the old name. Deleting an entry removes only its samples. A sample you replaced counts as yours. Update 56 makes the samples for the entries saved before it. The FliperOS frontend shows the `.txt` as the game's description, as it does for any game without an arcade history.
-
-Behind it, a group is the folder `~/roms/custom/<group>` and each entry a script `<name>.sh` in it, which opens the command in its own Xorg in that mode (`fliperos-x11-run --mode`). The mode and the command are also in the script's first lines, which is what the Setup reads to edit it.
-
-A `.sh` you put in one of those folders by hand shows up in the frontends too (with the mode and the command empty in the Setup). The Scraper skips these folders: there is no art to look up for a script.
-
-Each entry also has its own row in **Video Setup > Interlaced hacks**, with only the flicker filter (the mode is the entry's). The script passes the entry's own name to the filter and the on-screen menu (`--app custom_<group>_<name>`), so the level you pick in the menu during the game stays with that game. Without a level of its own it follows the Other programs row. Entries saved before update 56 get the name when the update runs.
-
-A PC game in Wine gets the filter and the on-screen menu like the emulators, also when it is a 32-bit Windows program (most are). Installing Wine from the Extras also builds a 32-bit copy of the filter library, and `fliperos-x11-client` loads both when the command runs `wine` or a `.exe`; each process takes the one of its own kind.
-
-### Packing a game folder (squashfs)
-
-A PC game can have thousands of small files. **Setup > Games > Custom games > Pack a game folder (squashfs)** turns its folder into one compressed file. That makes the game easier on the disk, the network share and anything that copies or lists files.
-
-It is only the folder, compressed. The packed file doesn't know which `.exe` starts the game, and doesn't need to.
-
-#### Why the game still opens
-
-The compressed file is mounted back in the same place as the folder. What to run is still decided by the custom game's command, for example `wine ~/games/pang/pang.exe`.
-
-When the game opens, Wine finds `~/games/pang/pang.exe` as before, only now it comes from inside the compressed file. The command doesn't change, and neither does any frontend.
-
-#### How the folder is packed
-
-1. You open the folder in the Setup's folder picker (for example `~/games/pang`) and choose *Use this folder*.
-2. `mksquashfs` writes `~/games/pang.squashfs` with everything inside the folder, compressed with zstd.
-3. The helper checks the copy, which must have the same number of files and the same bytes. It also tries a mount of the copy with its writable layer. Nothing is deleted before both checks pass; if one fails, the folder stays as it was.
-4. Only then are the loose files removed, and the `.squashfs` is mounted on `~/games/pang`.
-5. On top of it goes a writable layer, `~/games/.pang.squashfs-data`. The saves and settings the game writes in its own folder go there, and a file the game deletes stays deleted.
-
-At boot a service (`fliperos-squashgames.service`) mounts every packed folder again, before the frontend opens and before the network share starts.
-
-#### Packing and adding the game are separate
-
-The custom game keeps the command; packing only swaps thousands of files for one file on the disk. You can pack a folder before or after adding the game: the folder stays visible, and you can browse it at the same path.
-
-#### Unpacking
-
-The same menu lists the packed folders, with the size of each file. Choosing one unpacks it back into a normal folder, with what the game saved, and removes the `.squashfs` and the writable layer.
-
-To copy a packed game to another computer, unpack it first: the `.squashfs` alone doesn't carry the saves, which are in the writable layer.
-
-#### Details
-
-- Close the game before packing or unpacking it.
-- Packing needs free space next to the folder about the size of the folder, and so does unpacking.
-- Only folders inside the player's home can be packed, not hidden folders (like `~/.wine`) and not a path through a link.
-- Packing and mounting need root, so the Setup does them through `fliperos-squashgames` (`pack`, `unpack`, `list`; the service uses `mount-all`).
-- The list of packed folders is `/etc/fliperos/squashgames.list`, one folder per line. The `.squashfs` itself is mounted read-only under `/run/fliperos/squashgames`.
+Everything is explained, step by step and in detail, on its own page: **[Custom games](Custom-games)**.
 
 ## Adding a new emulator
 

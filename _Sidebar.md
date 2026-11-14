@@ -16,6 +16,7 @@ Using it
 - [ROMs, BIOS and artwork](ROMs)
 - [Scraper](Scraper)
 - [Adding games](Adding-games)
+- [Custom games](Custom-games)
 - [Controls](Controls)
 - [Desktop and theme](Desktop)
 - [Linked cabinets](Linked-cabinets)
