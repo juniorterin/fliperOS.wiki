@@ -26,6 +26,11 @@
 **Frontends**
 
 - [Frontends](Frontends)
+  - [FliperOS frontend](FliperOS-frontend)
+  - [Frontend controls](Frontend-controls)
+  - [Physical media](Physical-media)
+  - [Attract-Mode Plus](Attract-Mode-Plus)
+  - [ES-DE and Pegasus](ES-DE-and-Pegasus)
 
 **Games**
 
@@ -45,7 +50,11 @@
 
 **Cabinet hardware**
 
-- [Scoreboard games](Scoreboard-games)
+- [LED displays](LED-displays)
+  - [Pixelcade](Pixelcade)
+  - [ZeDMD](ZeDMD)
+  - [Versus score](Versus-score)
+  - [Scoreboard games](Scoreboard-games)
 - [Multiple monitors](Multiple-Monitors)
 - [DIY hardware](DIY-hardware)
 - [Latency](Latency)
