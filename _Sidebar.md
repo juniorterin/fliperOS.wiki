@@ -35,9 +35,13 @@
 **Games**
 
 - [ROMs, BIOS and artwork](ROMs)
+  - [Downloader](Downloader)
+  - [BIOS](BIOS)
+  - [ROM Cleaner](ROM-Cleaner)
   - [Scraper](Scraper)
   - [Adding games](Adding-games)
   - [Custom games](Custom-games)
+  - [Adding an emulator](Adding-an-emulator)
 
 **Emulators**
 
