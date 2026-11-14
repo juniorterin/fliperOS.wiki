@@ -60,6 +60,11 @@
 **Controls**
 
 - [Controls](Controls)
+  - [Button mapping](Button-mapping)
+  - [Bluetooth](Bluetooth)
+  - [Controller light](Controller-light)
+  - [Light guns](Light-guns)
+  - [Wheels, LPT and quirks](Wheels-and-quirks)
 
 **Cabinet hardware**
 
