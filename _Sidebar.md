@@ -1,30 +1,62 @@
 **[FliperOS](Home)**
 
-Using it
+**Start here**
 
 - [Video cards](Video-cards)
 - [Monitors](Monitors)
-- [Black screen](Black-screen)
 - [Install](Install)
+- [Black screen](Black-screen)
+
+**The installed system**
+
 - [Installed system](Installed-system)
-- [Web panel](Web-panel)
-- [Controller on the stream](Controller-overlay)
+  - [Video Setup](Setup-Video)
+  - [Audio and Network Setup](Setup-Audio-and-Network)
+  - [Games Setup](Setup-Games)
+  - [System Setup](Setup-System)
+  - [On-screen menu](On-screen-menu)
+  - [Interlaced, colour and scanlines](Picture-filters)
+  - [Updates and versions](Updates-and-versions)
+  - [RetroAchievements](RetroAchievements)
+  - [Cloud backup](Cloud-backup)
+  - [Power and volume buttons](Power-and-volume-buttons)
+  - [Desktop and theme](Desktop)
+  - [Remote access](Remote-access)
+
+**Frontends**
+
 - [Frontends](Frontends)
-- [Scoreboard games](Scoreboard-games)
-- [Emulators](Emulators)
-- [Fightcade 2](Fightcade-2)
+
+**Games**
+
 - [ROMs, BIOS and artwork](ROMs)
-- [Scraper](Scraper)
-- [Adding games](Adding-games)
-- [Custom games](Custom-games)
+  - [Scraper](Scraper)
+  - [Adding games](Adding-games)
+  - [Custom games](Custom-games)
+
+**Emulators**
+
+- [Emulators](Emulators)
+  - [Fightcade 2](Fightcade-2)
+
+**Controls**
+
 - [Controls](Controls)
-- [Desktop and theme](Desktop)
-- [Linked cabinets](Linked-cabinets)
-- [Latency](Latency)
+
+**Cabinet hardware**
+
+- [Scoreboard games](Scoreboard-games)
 - [Multiple monitors](Multiple-Monitors)
 - [DIY hardware](DIY-hardware)
+- [Latency](Latency)
 
-Hacking on it
+**Network**
+
+- [Web panel](Web-panel)
+  - [Controller on the stream](Controller-overlay)
+- [Linked cabinets](Linked-cabinets)
+
+**Hacking on it**
 
 - [15 kHz kernel](Kernel-15-kHz)
 - [Build and tests](Build-and-tests)
