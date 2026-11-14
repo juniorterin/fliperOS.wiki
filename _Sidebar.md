@@ -97,5 +97,7 @@
 
 - [15 kHz kernel](Kernel-15-kHz)
 - [Build and tests](Build-and-tests)
+  - [Publishing updates](Publishing-updates)
 - [Architecture](Architecture)
+  - [Commands](Commands)
 - [Sources](Sources)
