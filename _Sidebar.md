@@ -53,6 +53,10 @@
 **Network**
 
 - [Web panel](Web-panel)
+  - [Web panel: Frontend](Web-panel-Frontend)
+  - [Web panel: Live](Web-panel-Live)
+  - [Web panel: Library](Web-panel-Library)
+  - [Web panel: System](Web-panel-System)
   - [Controller on the stream](Controller-overlay)
 - [Linked cabinets](Linked-cabinets)
 
