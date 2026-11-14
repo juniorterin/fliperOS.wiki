@@ -3,6 +3,11 @@
 **Start here**
 
 - [Video cards](Video-cards)
+  - [AMD cards](Video-cards-AMD)
+  - [NVIDIA cards](Video-cards-NVIDIA)
+  - [Intel graphics](Video-cards-Intel)
+  - [Converters](Converters)
+  - [ATOM-15](ATOM-15)
 - [Monitors](Monitors)
 - [Install](Install)
 - [Black screen](Black-screen)
@@ -86,6 +91,7 @@
   - [Web panel: System](Web-panel-System)
   - [Controller on the stream](Controller-overlay)
 - [Linked cabinets](Linked-cabinets)
+  - [Party and net play](Net-play)
 
 **Hacking on it**
 
