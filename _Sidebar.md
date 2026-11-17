@@ -93,11 +93,17 @@
 - [Linked cabinets](Linked-cabinets)
   - [Party and net play](Net-play)
 
-**Hacking on it**
+**For developers**
 
-- [15 kHz kernel](Kernel-15-kHz)
-- [Build and tests](Build-and-tests)
+- [Development](Development)
+  - [Development environment](Development-environment)
+  - [Making a change](Making-a-change)
+  - [Packages](Packages)
+  - [Making a release](Making-a-release)
+  - [Build and tests](Build-and-tests)
   - [Publishing updates](Publishing-updates)
+  - [Variables](Variables)
+- [15 kHz kernel](Kernel-15-kHz)
 - [Architecture](Architecture)
   - [Commands](Commands)
 - [Sources](Sources)
