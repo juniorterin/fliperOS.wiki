@@ -45,10 +45,10 @@ Then, with the controller:
 4. **Windows or Linux**: a Windows game is a `.exe`; a Linux one is a program or a command.
 5. **The game folder**: open it in the folder picker and choose *Use this folder*. Everything the game needs must be inside it. If the folder has the [package's structure](#a-folder-with-the-packages-structure) (`<game>.jpg`, `<game>.mp4`, `<game>.txt`, `<game>.key`, `<game>.ppdb` or `<game>.cfg` next to the folder `<game>`), those files are picked by themselves: steps 6 and 7 come already filled.
 6. **What opens the game**:
-   - Windows: pick the `.exe` inside the folder. The first time, the Setup offers to download PortProton (about 3 GB, see [below](#windows-games-portproton)). Then choose which Wine runs it; keep the first one unless the game fails with it.
+   - Windows: pick the `.exe` inside the folder, then **what runs it**: PortProton (the default), Wine or Wine Staging. If the game doesn't open or runs badly with one, make the package again with another (see [Windows games: PortProton, Wine or Wine Staging](#windows-games-portproton)). With PortProton, the first time the Setup offers to download it (about 3 GB); then choose which of its Wine builds runs the game; keep the first one unless the game fails with it.
    - Linux: type the command, run inside the game folder (for example `./game.x86_64 -fullscreen`), or press *Browse* to pick the program and the Setup writes `./<program>` for you.
 7. **Picture, video and text** (optional): pick each file, or type the text. Without them the game gets samples, which you can replace later.
-8. **Video mode**: 240p, 480i or another resolution and refresh rate.
+8. **Video mode**: 240p, 240p hack (Mugen), 480i or another resolution and refresh rate.
 9. **Category, controls, buttons, players**: what the frontend shows and filters by.
 10. The Setup writes `~/roms/custom-packages/<game>.fliperos-customgame.zip` and asks whether to **install it now**. Say yes and pick the group (or a new one, for example *PC games*; each group is a system in the frontends): the game folder is copied to `~/games/<group>/<game>` and packed. At the end it asks whether to delete the package; keep it to install the game again or copy it to another FliperOS.
 11. Open the frontend: the game is in the system of its group.
@@ -183,8 +183,9 @@ players=2
 | `name` | the name in the frontend (required) |
 | `platform` | `windows` or `native` (required) |
 | `exe` | Windows: the `.exe`, relative to the game folder |
+| `runner` | Windows: what runs it, `portproton` (the default, without the line), `wine` or `wine-staging` |
 | `command` | Linux: the command line, run inside the game folder |
-| `mode` | `240p` (640x240), `480i` (640x480) or `WIDTHxHEIGHT@HZ`, for example `384x224@59.6` (without it, 480i) |
+| `mode` | `240p` (640x240), `240p-hack` (640x240 on the tube, the game sees 640x480), `480i` (640x480) or `WIDTHxHEIGHT@HZ`, for example `384x224@59.6` (without it, 480i) |
 | `category` | a category of MAME's catver.ini, `Genre / Subgenre` |
 | `controls` | one or more, separated by commas: `joy8 joy4 joy2 twin trackball spinner paddle positional analog pedal lightgun keyboard mahjong` |
 | `buttons` | 0 to 8 |
@@ -231,6 +232,16 @@ The **`.ppdb`** is PortProton's settings file for one `.exe`, next to it: `mslug
 
 Without PortProton (you said no, or it failed), a Windows package can still be installed: the game opens with the system's Wine (Setup > Games > Extras), if there is one.
 
+**PortProton, Wine or Wine Staging.** Each Windows game says what runs it (`runner=` in its `.cfg`), chosen when the package is created, in the Setup or in the web panel's **Create package** and **Games** table:
+
+| Runner | What it is | Installed from |
+|---|---|---|
+| PortProton (default) | Wine and Proton builds made for games, with DXVK, in a container of their own | Setup > Games > Extras > PortProton, or offered with the first Windows game |
+| Wine | the system's Wine | Setup > Games > Extras > Wine |
+| Wine Staging | the newest Wine from WineHQ, with fixes not in Wine yet (it takes the place of Wine) | Setup > Games > Extras > Wine Staging |
+
+Some games only open, or run better, with one of them. The `.ppdb` only goes with PortProton. When the game's runner isn't installed on a cabinet, the game opens with the first of the others that is (PortProton, then Wine, then Wine Staging), and the game's log says so.
+
 ## The controller as a keyboard
 
 Many PC games only take the keyboard. While a custom game runs, `fliperos-buttons gamekeys` reads the controllers and presses keys on a virtual keyboard (*FliperOS game keys*), from the game's `<name>.key`:
@@ -269,7 +280,9 @@ Several buttons can send the same key (player 1 and player 2 button 1 on `LEFTCT
 
 ## Video mode, flicker filter and on-screen menu
 
-Each game opens in its own Xorg, in its video mode (`fliperos-x11-run --mode`): 240p, 480i (interlaced on a 15 kHz monitor) or any `WIDTHxHEIGHT@HZ`. Switchres makes the mode for the monitor chosen in the Setup.
+Each game opens in its own Xorg, in its video mode (`fliperos-x11-run --mode`): 240p, 240p hack, 480i (interlaced on a 15 kHz monitor) or any `WIDTHxHEIGHT@HZ`. Switchres makes the mode for the monitor chosen in the Setup.
+
+**240p hack (Mugen)** is for a Windows game that only opens full screen at 640x480, like M.U.G.E.N with `GameWidth = 640` and `GameHeight = 480`: in plain 240p it shows a white screen with "Error detected" (`mugen.log`: `trying 640x480x16 mode ... failed`), because the Wine of PortProton only offers modes up to the size of the screen. With the hack the tube stays at 640x240 (true 240p, no flicker), the X screen is 640x480 scaled down to it (`xrandr --scale 1x2`, mode `640x240@60/640x480` in the `.cfg`), and picom with vsync stops the tearing of games that draw through X without OpenGL (M.U.G.E.N with `RenderMode = System`). A game that opens at 320x240 or 640x240 by itself stays in plain 240p or `320x240@60`.
 
 Each game has its own row in **Video Setup > Interlaced hacks** (only the flicker filter: the mode is the game's), and the level chosen in the on-screen menu during the game stays with that game. Its name for the filter, the menu and the log is `custom_` plus the group and the name in lower case, with `_` for everything else: *PC games* / *Metal Slug X* is `custom_pc_games_metal_slug_x`, and its log is `/opt/fliperos/logs/custom_pc_games_metal_slug_x.log`.
 
@@ -355,7 +368,7 @@ Changing the video mode or the information in the Setup rewrites the script, so 
 
 | Program | What it does |
 |---|---|
-| `fliperos-customgame` | `inspect ZIP` (checks a package and prints its `.cfg`), `pending` (the packages waiting), `install ZIP --group G` (installs one), `pack` (makes one), `add` (copies a game folder, the web panel), `scan` and `found` (the games of a folder and what came with them in the package's structure), `run CFG` (opens a game) |
+| `fliperos-customgame` | `inspect ZIP` (checks a package and prints its `.cfg`), `pending` (the packages waiting), `install ZIP --group G` (installs one), `pack` (makes one), `add` (copies a game folder, the web panel), `scan` and `found` (the games of a folder and what came with them in the package's structure), `run CFG` (opens a game; when it ends, closes whatever the game left running: SIGTERM, then SIGKILL 3 s later) |
 | `fliperos-portproton` | `check`, `install` (as root, the Setup), `versions`, `edit-db EXE VAR=VALUE`, `run EXE` |
 | `fliperos-portproton-curl` | the curl of PortProton's downloads, over https |
 | `fliperos-buttons gamekeys KEY` | the controller as a keyboard; its socket `$XDG_RUNTIME_DIR/fliperos-gamekeys/sock` answers the on-screen menu (`reload`, `mute`, `unmute`, `capture SECONDS`) and exits with the game |
@@ -363,6 +376,8 @@ Changing the video mode or the information in the Setup rewrites the script, so 
 | `fliperos-x11-run`, `fliperos-x11-client` | the game's own Xorg in its video mode, with the flicker filter and the on-screen menu |
 
 The System Update rewrites every entry's script (`customgames_refresh`), and gives a `.cfg` to the entries made by command before packages existed.
+
+**Nothing stays running after the game.** `run` becomes a *subreaper* (`PR_SET_CHILD_SUBREAPER`): a process of the game whose parent dies is handed to it instead of to `init`, so it stays inside the tree the frontend closes. When the game ends, `run` sends SIGTERM to whatever is left and SIGKILL 3 s later. Before, each PortProton game closed with the exit shortcut left a `pv-adverb` and a `winedevice.exe` behind: the frontend's SIGTERM killed PortProton's container (`srt-bwrap`), its `pv-adverb` went to `init` and missed the SIGKILL 4 s later, still waiting for a `winedevice.exe` that never quits.
 
 ## Problems
 
