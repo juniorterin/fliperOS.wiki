@@ -68,6 +68,7 @@
   - [Button mapping](Button-mapping)
   - [Bluetooth](Bluetooth)
   - [Controller light](Controller-light)
+  - [Haptic events](Haptic-events)
   - [Light guns](Light-guns)
   - [Wheels, LPT and quirks](Wheels-and-quirks)
 

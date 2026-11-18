@@ -47,9 +47,9 @@ Then, with the controller:
 6. **What opens the game**:
    - Windows: pick the `.exe` inside the folder, then **what runs it**: PortProton (the default), Wine or Wine Staging. If the game doesn't open or runs badly with one, make the package again with another (see [Windows games: PortProton, Wine or Wine Staging](#windows-games-portproton)). With PortProton, the first time the Setup offers to download it (about 3 GB); then choose which of its Wine builds runs the game; keep the first one unless the game fails with it.
    - Linux: type the command, run inside the game folder (for example `./game.x86_64 -fullscreen`), or press *Browse* to pick the program and the Setup writes `./<program>` for you.
-7. **Picture, video and text** (optional): pick each file, or type the text. Without them the game gets samples, which you can replace later.
+7. **Picture, logo, video and text** (optional): pick each file (the logo is a `.png`, `.jpg` or `.webp`; it travels in the package as `<game>.logo.png` or `.logo.jpg`), or type the text. Without them the game gets samples, which you can replace later.
 8. **Video mode**: 240p, 240p hack (Mugen), 480i or another resolution and refresh rate.
-9. **Category, controls, buttons, players**: what the frontend shows and filters by.
+9. **Category, controls, buttons, players, year, developer**: what the frontend shows and filters by. The year (four digits) and the developer show next to the game's name in the frontend list; leave them empty and the icons move up into that line.
 10. The Setup writes `~/roms/custom-packages/<game>.fliperos-customgame.zip` and asks whether to **install it now**. Say yes and pick the group (or a new one, for example *PC games*; each group is a system in the frontends): the game folder is copied to `~/games/<group>/<game>` and packed. At the end it asks whether to delete the package; keep it to install the game again or copy it to another FliperOS.
 11. Open the frontend: the game is in the system of its group.
 12. **The first time the game opens**, without a `<game>.key`, the on-screen menu opens by itself on **Controller configuration**: give each key the game uses a button (see [below](#the-controller-as-a-keyboard)) and Save. A game that takes the joystick by itself: Save with no key marked, and it doesn't ask again.
@@ -72,11 +72,12 @@ Inside a group:
 
 - **Add by its command**: a game or program opened by a command line;
 - one tile per **game**, with its picture and the kind of game and video mode (*WIN 240P*, *LINUX 480I*, *CMD 240P*);
+- **Group icon**: the drawing of the group (see [Groups](#groups));
 - **Delete group**: the whole group (see [Groups](#groups)).
 
 A game tile opens:
 
-- **Information and video mode**: the video mode, the category, the controls, the buttons and the players;
+- **Information and video mode**: the video mode, the category, the year, the developer, the controls, the buttons and the players;
 - **Make a package of it** (an installed package): a new zip with what the game has now;
 - **Edit name and command** (a game added by its command);
 - **Delete**. For an installed package you choose between keeping the game folder or deleting it too, with what the game saved in it.
@@ -86,6 +87,8 @@ A name that doesn't fit its tile runs from side to side when the tile is under t
 ## Groups
 
 A group is a folder, `~/roms/custom/<group>`, and a system in every frontend (the FliperOS frontend, Attract-Mode Plus, ES-DE, Pegasus). Group and game names can't be empty, start with a dot, or have `/` or `|`. Deleting the last game of a group removes the group when nothing else is left in its folder.
+
+**Group icon** (inside the group; in the web panel, the drawing at the start of the group's title) picks one of 19 drawings (gamepad, game box, arcade cabinet, joypad, joystick, light gun, wheel, keyboard, emulator, monitor, sound, disk, chip, desktop PC, network, cloud, lab flask, disc, trophy). The group's tile in the Setup, its title in the web panel and its tile in the frontend's ribbon (when the group has no logo of its own) show it. The choice is the line in `~/roms/custom/<group>/.icon`; without it the group keeps the default drawing.
 
 **Delete group** (inside the group; in the web panel, the bin next to the group's name) removes the whole group, even an empty one or one whose folder holds other files:
 
@@ -146,7 +149,7 @@ A package is always named `<game>.fliperos-customgame.zip`, and always has this 
 <game>.fliperos-customgame.zip
 ├─ <game>.cfg    the settings (required)
 ├─ <game>.jpg    the picture (.png, .webp... too)
-├─ <game>.logo.png   the logo over the picture (a .png with a transparent background; .webp too)
+├─ <game>.logo.png   the logo over the picture (a .png with a transparent background; <game>.logo.jpg or .webp too)
 ├─ <game>.mp4    the video
 ├─ <game>.txt    the text the frontend shows
 ├─ <game>.key    controller → keyboard (optional: the on-screen menu makes it the first time)
@@ -178,6 +181,8 @@ category=Shooter / Walking
 controls=joy8
 buttons=3
 players=2
+year=1999
+developer=Nazca Corporation
 ```
 
 | Key | Value |
@@ -192,6 +197,8 @@ players=2
 | `controls` | one or more, separated by commas: `joy8 joy4 joy2 twin trackball spinner paddle positional analog pedal lightgun keyboard mahjong` |
 | `buttons` | 0 to 8 |
 | `players` | 1 to 8 |
+| `year` | four digits (1900 to 2099); the frontend shows it next to the name |
+| `developer` | who made the game, up to 80 characters; the frontend shows it after the year |
 
 An installed game's `.cfg` also has `folder=` (the game folder), `package=` and `package_stamp=` (the zip it came from, its size and date).
 
@@ -241,6 +248,17 @@ Without PortProton (you said no, or it failed), a Windows package can still be i
 | PortProton (default) | Wine and Proton builds made for games, with DXVK, in a container of their own | Setup > Games > Extras > PortProton, or offered with the first Windows game |
 | Wine | the system's Wine | Setup > Games > Extras > Wine |
 | Wine Staging | the newest Wine from WineHQ, with fixes not in Wine yet (it takes the place of Wine) | Setup > Games > Extras > Wine Staging |
+
+**OpenGL or Vulkan.** Whatever runs the game, it draws with **Vulkan** (DXVK for Direct3D 9 to 11, VKD3D-Proton for 12) or with **OpenGL** (Wine's own WineD3D) according to the driver of the video card that has the CRT, the one you chose in Video Setup:
+
+| Driver of the CRT's card | Renders with |
+|---|---|
+| **amdgpu** | Vulkan (when Mesa's Vulkan is installed) |
+| **radeon** | OpenGL: the radeon driver has no Vulkan |
+| **NVIDIA** (proprietary) | Vulkan; with nouveau, OpenGL |
+| **Intel** | Vulkan from Broadwell on (device id 0x1600 and later); Ironlake, Sandy Bridge, Ivy Bridge and Haswell use OpenGL |
+
+PortProton gets it as `PW_VULKAN_USE` in the game's `.ppdb` (0 = OpenGL, 2 = DXVK and VKD3D-Proton): a card without Vulkan always goes to 0, and with Vulkan a game that has no Vulkan choice goes to 2 (a 1 or a 6 that a package brings stays). It is written only when the value changes. Wine and Wine Staging (and the Fightcade room) get it from the DLL overrides FliperOS sets when the game opens: with Vulkan, the DXVK and VKD3D-Proton DLLs of the prefix are used when it has them; with OpenGL, Wine's own are, even if the prefix has DXVK. `wine_renderer=vulkan` or `wine_renderer=opengl` in `fliperos.conf` forces one of them (`auto`, the default, follows the driver).
 
 Some games only open, or run better, with one of them. The `.ppdb` only goes with PortProton. When the game's runner isn't installed on a cabinet, the game opens with the first of the others that is (PortProton, then Wine, then Wine Staging), and the game's log says so.
 
@@ -306,7 +324,7 @@ The frontends look for the media in `~/media/<kind>/custom/<group>/<name>.<ext>`
 
 A game without a kind gets a **sample** with its name and random colours, so it already shows with art: a picture, a 4-second video, a text that says which file to replace, and a logo. A sample is only made for a kind the game has in no format, so your own `.jpg` is never hidden behind a sample `.png`. The samples are noted with their checksums in `~/media/.custom-samples`: a sample you replaced counts as yours. Renaming a game takes your media along and makes new samples; deleting it removes its samples. A package's media is removed with the game (the zip brings it back).
 
-The FliperOS frontend shows the `.txt` as the game's description, and the category, controls, buttons and players from the `.cfg` (what you change in its *Classify* screen wins). The Scraper skips the custom groups.
+The FliperOS frontend shows the `.txt` as the game's description, and the category, year, developer, controls, buttons and players from the `.cfg` (what you change in its *Classify* screen wins). The Scraper skips the custom groups.
 
 ## Packing a game folder (squashfs)
 

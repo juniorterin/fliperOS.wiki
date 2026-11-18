@@ -4,9 +4,9 @@ The **System** area of the [web panel](Web-panel): the cabinet's status and logs
 
 | Tab | What it has |
 | --- | --- |
+| **Setup** (the first tab, the one **System** opens) | The whole Setup of the cabinet, in the same order, and custom games |
 | **Status** | The video mode, CPU, GPU, temperatures, memory, disks, network |
 | **Processes and logs** | What uses the CPU, and every FliperOS log |
-| **Setup** | The whole Setup of the cabinet, in the same order, and custom games |
 | **RetroAchievements** | The account, achievements on/off, hardcore, the Web API Key |
 | **Cloud backup** | The cloud account and syncing |
 | **Terminal** | The cabinet's shell in the browser |
@@ -21,6 +21,16 @@ Refreshed every second:
 - **Memory** and the swap; the **GPU**: its name and what the card reports (use, VRAM, clock, temperature, power).
 - **Temperatures:** each sensor as a bar up to the part's limit (yellow near it, red at it).
 - **Disks and network:** each mounted disk, each interface with its IPs, the traffic and the Wi-Fi signal.
+
+Read once when the tab opens (not every second):
+
+- **Machine:** the motherboard and BIOS, the CPU with its **socket** and cores, the memory modules (size, type, speed, maker) and the kernel.
+- **Storage devices:** each disk with its model, size, connection (SATA, NVMe, USB), SSD or HDD, and its partitions.
+- **Sound:** each sound card with its bus address (PCI or USB) and outputs; the one **chosen in Setup > Audio** is marked *output in use*, and a card that is playing now says so.
+- **Connected hardware:** the monitors (name, maker and year from the EDID, current mode), controllers, keyboards and mice, USB devices, network adapters and Bluetooth.
+- **PCI devices:** every device with its **address** (`0000:01:00.0`), type, name, ids and driver.
+
+**Copy full report**, at the top, copies all of this as one Markdown text, plus the video in use, **every Setup setting** with its value, `fliperos.conf` (without passwords or tokens), and the versions of the FliperOS packages, the kernel and Mesa. Paste it into a help request. It has no IP or MAC addresses.
 
 ## Processes and logs
 
@@ -82,6 +92,7 @@ The panel doesn't need the tube. From a phone, open **Setup > Video** and pick t
 **Games:**
 
 - **The games:** each group with its games, each with its picture: **Open** on the cabinet, **Edit** (video mode, category, players, buttons, controls, picture, video, text; the name, group and command too for a command), **Make a package** (into `~/roms/custom-packages`), **Delete**.
+- **Group icon:** the drawing at the start of the group's title; click it to pick one of 19 (also shown in the Setup tile and the frontend's ribbon).
 - **Delete the group:** the bin at the end of the group's title. It says first what goes with it (its games, the other files in its folder), then asks whether the game folders and the packages in the group's folder go too; kept packages go to `~/roms/custom-packages`.
 - **Add a game:** a group, a name, the type (**Windows**, **Linux** or **Command**), the folder, the `.exe` or the command, the mode and the rest, in one window.
 - **Packed game folders:** pack a game folder into squashfs, or unpack it.
@@ -96,7 +107,7 @@ A new package has a group list (the last group used comes chosen) and **Install*
 - **Test on the cabinet** opens the game there, from its folder, without installing it (`~/roms/custom/.test`, hidden from the frontends). When the game shows on the screen, a panel says what to do if it doesn't take the controller (the on-screen menu opens by itself on Controller configuration, and the key map made there goes into the package) and offers **Take a photo** and **Record 10 s**: they capture the cabinet's screen while you play, and the photo and the video become the package's picture and video (they replace the ones above; a 640x240 screen comes out in 4:3). The video needs `ffmpeg` on the cabinet. Not seen in 2 minutes: the page points to its log.
 - The **logo** (`<game>.logo.png`) is the fourth art slot, next to the picture, the video and the text.
 
-**Create the package** checks the row, asks before replacing a zip of the same name, packs it, and opens **Install packages** with the new card marked.
+**Create the package** checks the row, asks before replacing a zip of the same name and packs it. When it is ready, the page shows a **Download** button with the zip's link (and **See it in Install packages**); the form goes back to empty. Every good package card in **Install packages** has the same **Download** button, and **Make a package of it** on an installed game opens a window with it too: download the zip to copy it to another FliperOS.
 
 Windows and Linux games are **copied** to `~/games/GROUP/NAME` and packed in squashfs, like an installed package: the folder can be on a USB disk, in `~/games` after sending it in **Files**, or on the network share. The first Windows game offers to download PortProton (about 3 GB).
 
