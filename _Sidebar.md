@@ -82,6 +82,7 @@
 - [Multiple monitors](Multiple-Monitors)
 - [DIY hardware](DIY-hardware)
 - [Latency](Latency)
+  - [CPU and speed](CPU-and-speed)
 
 **Network**
 
