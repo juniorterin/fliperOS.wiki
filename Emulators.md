@@ -5,14 +5,14 @@ The emulators FliperOS ships or installs, the systems they run and the video mod
 | Page | What it covers |
 | --- | --- |
 | [KMS and X11](KMS-and-X11) | How each emulator reaches the tube, its video mode, running any program at 640x240, cards without low dotclocks |
-| [GroovyMAME](GroovyMAME) | Arcade at native resolution: the Midway games, missing files, the package and building the newest |
+| [GroovyMAME](GroovyMAME) | Arcade at native resolution: missing files, the package and building the newest |
 | [RetroArch](RetroArch) | The cores, the light gun in every core, the D-pad, video, updating |
 | [Flycast](Flycast) | Dreamcast, Naomi, Naomi 2 and Atomiswave |
 | [Sega Model 2 and 3](Sega-Model-2-and-3) | Keisho, for both boards, with Vulkan or OpenGL |
 | [PlayStation 2 and Namco 246/256](Namco-246-256) | PCSX2, and PCSX2x6 for Tekken 5, Soul Calibur II and the other Namco boards |
 | [OpenBOR](OpenBOR) | Beat 'em up paks: information from the pak, each pak's own video mode, old paks |
 | [Windows games](Windows-games) | Wine, Wine Staging, Steam and Heroic |
-| [More emulators](More-emulators) | Dolphin, DuckStation, Hypseus Singe (laserdisc), KOF Final Attack |
+| [More emulators](More-emulators) | Dolphin, DuckStation, Hypseus Singe (laserdisc), KOF Final Attack, Odin (Sega Hikaru), xemu (Sega Chihiro) |
 | [Fightcade 2](Fightcade-2) | Online matches |
 
 ## Every emulator
@@ -20,16 +20,19 @@ The emulators FliperOS ships or installs, the systems they run and the video mod
 | Emulator | Systems | Comes | Video at 15 kHz |
 | --- | --- | --- | --- |
 | [GroovyMAME](GroovyMAME) | Arcade | In the image | Each game's own mode |
+| [HBMAME](GroovyMAME#hbmame-hbgroovymame) | Arcade hacks and homebrews (`~/roms/hbmame`) | Downloads itself when you open its first game | Each game's own mode |
 | [RetroArch](RetroArch) | Consoles and arcade, through its cores | In the image | Each game's own mode |
 | [Flycast](Flycast) | Dreamcast, Naomi, Naomi 2, Atomiswave | In the image | 640x240 |
 | [PCSX2](Namco-246-256#pcsx2-playstation-2) | PlayStation 2 | In the image | 640x240 |
 | [PCSX2x6](Namco-246-256#pcsx2x6-namco-system-246-and-256) | Namco System 246, 256, Super 256 | In the image | 640x240 |
 | [Dolphin](More-emulators#dolphin-gamecube-wii-triforce) | GameCube, Wii, Triforce | In the image | 640x240 |
 | [Keisho](Sega-Model-2-and-3) | Sega Model 2 and Model 3 | In the image | 640x240 at 57.524 Hz |
-| [OpenBOR](OpenBOR) | Beat 'em ups | In the image | Each pak's own mode |
+| [OpenBOR](OpenBOR) | Beat 'em ups | Downloaded (the AnyBOR core, when the first pak opens) | The mode of RetroArch's CRT engine |
 | [Hypseus Singe](More-emulators#hypseus-singe-laserdisc) | Laserdisc | In the image | 640x240 |
 | [DuckStation](More-emulators#duckstation-playstation) | PlayStation | Downloaded | 640x240 |
 | [Fightcade 2](Fightcade-2) | Online arcade matches | Downloaded | Each game's own mode |
+| [Odin](More-emulators#odin-sega-hikaru-and-gaelco-3d) | Sega Hikaru and Gaelco 3D arcades (`~/roms/odin`) | Downloads itself when you open its first game | 640x480 (interlaced at 15 kHz) |
+| [xemu](More-emulators#xemu-sega-chihiro) | Sega Chihiro arcades (`~/roms/chihiro`) | Downloads itself when you open its first game | 640x480 (interlaced at 15 kHz) |
 | [KOF Final Attack](More-emulators#kof-final-attack-ikemen-go-43) | One game, Ikemen GO | Downloaded or from your copy | 320x240 |
 | [Wine, Wine Staging](Windows-games) | Windows games | From the Extras | The game's video mode |
 | [Steam, Heroic](Windows-games#steam-and-gog) | PC games | From the Extras | Inside the desktop |

@@ -6,7 +6,7 @@ The media is **installation-only** and follows the GroovyArcade flow: a boot men
 
 The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the cabinet, and a text menu made with [Gum](https://github.com/charmbracelet/gum) over SSH, both in the **Dracula** theme and drawn for the tube.
 
-> In development: 0.26 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT, and updates keep coming between versions.
+> In development: 0.29 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT, and updates keep coming between versions.
 
 [![Telegram group](https://img.shields.io/badge/Telegram-join%20the%20group-26A5E4?logo=telegram&logoColor=white)](https://t.me/fliperos15khz) Questions, photos of your cabinet and help from other users. Each release is posted there with pictures and how the new features work.
 
@@ -61,9 +61,11 @@ The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the 
 
 | Page | What it covers |
 | --- | --- |
-| [ROMs, BIOS and artwork](ROMs) | The folders in `~` (`roms`, `bios`, `media`, `nvram`, `save`, `config`), unlocked arcade memory, custom folders on another disk |
+| [ROMs, BIOS and artwork](ROMs) | The folders in `~` (`roms`, `bios`, `media`, `nvram`, `save`, `cheats`, `config`), unlocked arcade memory, custom folders on another disk |
+| [External storage](External-storage) | Folder shortcuts, a second disk with the FliperOS folders, a Batocera filesystem with a core for each console, formatting a disk |
 | [Downloader](Downloader) | MAME ROM and CHD sets by torrent, only the games your filter picks, and the free homebrew games |
 | [BIOS](BIOS) | Download BIOS: what it looks for, RetroBIOS and the reference pack, the check at each menu opening |
+| [Cheats](Cheats) | `~/cheats`: one folder per emulator and RetroArch core, each one reads its own cheats when the game starts |
 | [ROM Cleaner](ROM-Cleaner) | The MAME ROM Cleaner (every parameter and preset) and the CHD Cleaner |
 | [Scraper](Scraper) | Covers, screenshots, logos, videos and descriptions of the games, for every frontend |
 | [Adding games](Adding-games) | Step by step: copy the games, make the frontend see them, real names, artwork, play; KMS or X11 command lines |
@@ -76,7 +78,7 @@ The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the 
 | --- | --- |
 | [Emulators](Emulators) | Every emulator, what it runs, how it comes and its video mode; what every game gets |
 | [KMS and X11](KMS-and-X11) | How each emulator reaches the tube, running any program at 640x240, cards without low dotclocks |
-| [GroovyMAME](GroovyMAME) | Arcade at native resolution, the Midway games, missing files, the package, GroovyMAME in X |
+| [GroovyMAME](GroovyMAME) | Arcade at native resolution, missing files, the package, GroovyMAME in X |
 | [RetroArch](RetroArch) | The cores, the light gun in every core, the D-pad, video, updating |
 | [Flycast](Flycast) | Dreamcast, Naomi, Naomi 2 and Atomiswave: folders, BIOS, picture, updating |
 | [Sega Model 2 and 3](Sega-Model-2-and-3) | Keisho for both boards: Vulkan or OpenGL, outputs, speed, coming from Supermodel |

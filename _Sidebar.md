@@ -40,8 +40,10 @@
 **Games**
 
 - [ROMs, BIOS and artwork](ROMs)
+  - [External storage](External-storage)
   - [Downloader](Downloader)
   - [BIOS](BIOS)
+  - [Cheats](Cheats)
   - [ROM Cleaner](ROM-Cleaner)
   - [Scraper](Scraper)
   - [Adding games](Adding-games)

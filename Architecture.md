@@ -38,6 +38,7 @@ fliperos-setup/
     │     febios.py (BIOS box)  feharvest.py (automatic scrape)  fevideo.py (videos)
     ├── fliperos-scrape   "Scrape the games" and the Auto scrape service
     ├── theme.py widgets.py background.py  the look shared by the Setup and the frontend
+    ├── navfx.py          the zoom when entering an item or going back
     ├── color-calibrate.py scanline-preview.py flicker-preview.py gunscreen.py  test screens
     ├── custom-media.py drmmaster.py serve.py tiny.py  helpers
     └── icons/ fonts/ link-profiles.json
@@ -156,7 +157,7 @@ Setting one (`lib/splash.sh`) copies its folder with `ImageDir` and `ScriptFile`
 
 `tools/cabinet-update.sh` rebuilds the initramfs when the boot theme's files change. The build can also use `evangelion` (202 frames, with a **seizure risk** declared by the author and no license in the package) or none.
 
-**Network.** Samba (`\\<ip>\FliperOS` → `/opt/fliperos`, and `\\<ip>\roms`, `bios`, `media`, `nvram`, `save` and `config` → the folders of the same name in `~`, writable only with the `fliperos` user; `config/smb.conf`), SSH/SFTP and Avahi (`fliperos.local`).
+**Network.** Samba (`\\<ip>\FliperOS` → `/opt/fliperos`, and `\\<ip>\roms`, `bios`, `media`, `nvram`, `save`, `cheats` and `config` → the folders of the same name in `~`, writable only with the `fliperos` user; `config/smb.conf`), SSH/SFTP and Avahi (`fliperos.local`).
 
 Default user `fliperos` with password `fliperos`, like GroovyArcade's user `arcade` with password `arcade` (see [Installed system](Installed-system)).
 
@@ -192,7 +193,7 @@ The clock comes from the network (`systemd-timesyncd`). On the first test on the
 | `config/fliperos-padkeys`, `config/fliperos-padkeys.service` | Controller as keyboard in the setup menus |
 | `config/fliperos-osd`, `config/fliperos-osd.service` | The on-screen menu over games and frontends: Interlaced filter, scanlines, geometry, colour and the profiles; the volume keys' bar |
 | `config/fliperos-calibrate` | GunCon 2 and wheel/pedals/analog calibration (Setup > Joysticks) and its reapplication by udev |
-| `config/fliperos-roms`, `config/smb.conf`, `config/flycast-emu.cfg` | Folders in `~` (`roms`, `bios`, `media`, `nvram`, `save`, `config`); Samba (FliperOS, roms, bios, media, nvram, save, config); initial Flycast settings |
+| `config/fliperos-roms`, `config/smb.conf`, `config/flycast-emu.cfg` | Folders in `~` (`roms`, `bios`, `media`, `nvram`, `save`, `cheats`, `config`); Samba (FliperOS, roms, bios, media, nvram, save, cheats, config); initial Flycast settings |
 | `config/fliperos-controllers`, `config/fliperos-controllers.service` | Completes SDL2's (and Flycast's) automatic mapping of connected controllers |
 | `config/lxde/alacritty/alacritty.toml`, `config/fliperos-software.gschema.override`, `config/applications/org.gnome.Software.desktop` | The desktop's terminal (Alacritty) and App Store |
 | `fliperos-setup/lib/debug.sh` | Debug mode: boot and programs with or without text |
@@ -213,6 +214,7 @@ The clock comes from the network (`systemd-timesyncd`). On the first test on the
 | `tests/`, `tools/` | Tests and verification tools |
 | `README.md`, `docs/wiki/` | The summary and the full documentation: the pages of this wiki, kept next to the code |
 | `tools/telegram-post.py`, `docs/telegram/` | Posts each release in the Telegram group (t.me/fliperos15khz): `docs/telegram/VERSION.md` has the messages with pictures and how each new feature works; the Release workflow calls it |
+| `tools/telegram-customgame.py`, `.github/workflows/telegram-customgame.yml`, `tools/telegram-translate/worker.js` | The bot of the group's Files topic: a `GAME.fliperos-customgame.zip` sent to the group is opened (a big one read by pieces through MTProto) and posted with its pictures, video, data in Portuguese and English, text and the file; a package over 2 GB arrives in parts (`.zip.001`, `.002`...) that the Worker joins in a KV and the bot reads as one zip, with one card and a reply per part ([Build and tests](Build-and-tests#telegram-group)) |
 | `tools/wiki-publish.sh`, `tools/render-docs.py` | Publishes `docs/wiki` to the GitHub wiki; builds `fliperos-doc.html` (everything in a single file, for offline reading) |
 | `CHANGELOG.md`, `tools/release-publish.sh` | What changed in each version, in the format of GroovyArcade's releases; publishes the audited ISO to GitHub Releases with the version's section |
 | `docs/wikipedia/FliperOS.wiki` | Draft of a Wikipedia article, in wikitext; its references point to the pages in `docs/wiki` |

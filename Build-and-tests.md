@@ -4,7 +4,7 @@ Always in Docker (`CLAUDE.md` forbids chroot with the host's `/dev` on WSL).
 
 ```powershell
 docker build -f Dockerfile.fliperos -t fliperos-builder .
-docker run --rm --privileged --mount "type=bind,source=$PWD/output,target=/output" fliperos-builder bash /build/fliperos-mkiso.sh --output /output/fliperos-0.26.iso
+docker run --rm --privileged --mount "type=bind,source=$PWD/output,target=/output" fliperos-builder bash /build/fliperos-mkiso.sh --output /output/fliperos-0.29.iso
 ```
 
 | Option | Effect |
@@ -24,7 +24,7 @@ Audit of the generated ISO (read-only): checks the boot menu, kernel, setup file
 
 ```powershell
 docker build -t fliperos-vmtest -f tools/Dockerfile.vmtest tools
-docker run --rm -v "${PWD}:/w:ro" -w /w fliperos-vmtest bash tools/verify-iso.sh /w/output/fliperos-0.26.iso
+docker run --rm -v "${PWD}:/w:ro" -w /w fliperos-vmtest bash tools/verify-iso.sh /w/output/fliperos-0.29.iso
 ```
 
 ## Release
@@ -37,8 +37,8 @@ Every new ISO goes to GitHub [Releases](https://github.com/juniorterin/fliperOS/
 4. Tag the version and push the tag (the name is the version, without "v"):
 
    ```powershell
-   git tag 0.26
-   git push origin 0.26
+   git tag 0.29
+   git push origin 0.29
    ```
 
 Pushing the tag triggers the GitHub Actions **Release** workflow (`.github/workflows/release.yml`). It checks that the tag is `FLIPEROS_VERSION` and that `CHANGELOG.md` has its section, builds the frontends repository (`Dockerfile.packages`) and generates the ISO with the same `Dockerfile.fliperos` as the local build.
@@ -47,14 +47,14 @@ Then it publishes through `tools/release-publish.sh`, with the workflow's own to
 
 If it fails, `fliperos-mkiso.log` is kept as a workflow artifact. Run by hand (*Actions > Release > Run workflow*), it generates the ISO of the current version and keeps it as an artifact for 3 days, without publishing.
 
-To redo a version that was just tagged, move the tag and push it again (`git tag -f 0.26`, `git push -f origin 0.26`): the build of the old tag that is still running is cancelled, and its release, if it was already published, is replaced.
+To redo a version that was just tagged, move the tag and push it again (`git tag -f 0.29`, `git push -f origin 0.29`): the build of the old tag that is still running is cancelled, and its release, if it was already published, is replaced.
 
 To publish an ISO generated here, in the audit container:
 
 ```powershell
 docker build -t fliperos-vmtest -f tools/Dockerfile.vmtest tools
 docker run -it --rm -v fliperos-gh:/root/.config/gh fliperos-vmtest gh auth login
-docker run --rm -v "${PWD}:/w:ro" -v fliperos-gh:/root/.config/gh -w /w fliperos-vmtest bash tools/release-publish.sh /w/output/fliperos-0.26.iso
+docker run --rm -v "${PWD}:/w:ro" -v fliperos-gh:/root/.config/gh -w /w fliperos-vmtest bash tools/release-publish.sh /w/output/fliperos-0.29.iso
 ```
 
 `gh auth login` is a one-time step: the login stays in the `fliperos-gh` volume.
@@ -76,9 +76,9 @@ The packages left with nothing depending on them once the `-dev` are gone (Qt SV
 
 The apt cache and lists also go, as does the out-of-scope firmware (Mellanox, Marvell Prestera, Qualcomm, QLogic), through a dpkg `path-exclude` so an update doesn't bring it back. The GPU firmware stays, NVIDIA's included: nouveau needs it to accelerate the newer cards. The squashfs is xz.
 
-Wine, Steam and Heroic aren't in the image: Setup > Games > Extras installs them (`config/fliperos-extras`). If the ISO goes over 2 GiB, it is split into 1900 MiB parts (`fliperos-0.26.iso.001`, `.002`...), and the release text gets the instructions to join them (`copy /b` on Windows, `cat` on Linux).
+Wine, Steam and Heroic aren't in the image: Setup > Games > Extras installs them (`config/fliperos-extras`). If the ISO goes over 2 GiB, it is split into 1900 MiB parts (`fliperos-0.29.iso.001`, `.002`...), and the release text gets the instructions to join them (`copy /b` on Windows, `cat` on Linux).
 
-Also published: `fliperos-0.26.sha256` (the whole ISO and each part) and `fliperos-0.26-pkglist.txt` (package, version and architecture of what's in the image).
+Also published: `fliperos-0.29.sha256` (the whole ISO and each part) and `fliperos-0.29-pkglist.txt` (package, version and architecture of what's in the image).
 
 `--prerelease` marks it as a pre-release; `--to FOLDER` only prepares the files and the text (`notes.md`), without touching GitHub; `--notes VERSION` shows the version's text.
 
@@ -93,10 +93,14 @@ A picture never goes out stretched. A 15 kHz capture with more than twice as man
 Every message is in Portuguese and English: its text has a part starting with a `🇧🇷` line and another starting with a `🇺🇸` line, and the script refuses the file without both. The network updates follow the same rule: next to `updates/notes/NNNN.md` (English, shown on the cabinet), `updates/notes/pt-BR/NNNN.md` has the same notes in Portuguese, and `tools/make-update.sh` refuses an update without it (unless `docs/telegram/update-NNNN.md` exists).
 
 ```sh
-python3 tools/telegram-post.py --dry-run 0.26   # checks the file and the images, sends nothing (needs python3-pil)
+python3 tools/telegram-post.py --dry-run 0.29   # checks the file and the images, sends nothing (needs python3-pil)
 ```
 
 That file is optional: without it, the group gets the version's section of `CHANGELOG.md` as it is (technical, no pictures), cut into messages of up to 4096 characters. The **Release** workflow checks the text with the dry run before it starts the build, and when the release is published it calls the **Telegram** workflow (`.github/workflows/telegram.yml`), which runs `tools/telegram-post.py`. To post again without rebuilding the ISO, run it by hand (*Actions > Telegram > Run workflow*, with the version; *dry run* only checks). With the version `all` it posts every version of the changelog, oldest first (`--backfill`), which is how the group gets the history. It needs the repository secret `TELEGRAM_BOT_TOKEN`, the token of a bot created in @BotFather and added to the group as an administrator; without it nothing is posted and the workflow only warns. The destination is the variable `TELEGRAM_CHAT_ID`, and `@fliperos15khz` when it is not set. A tag that is moved and redone posts again.
+
+**Custom game packages in the group.** When someone sends a `GAME.fliperos-customgame.zip` to the group, a bot opens it and posts, in the **Files** topic, an album with the game's picture, logo and video, a message with all its data (video mode, category, year, developer, players, buttons, controls, controller key map, `.ppdb`, size) and its text, in Portuguese and English, and the file itself. A zip sent in the Files topic gets the data as a reply, without repeating the file; a file that is not a good package gets the list of problems back where it was sent. The translator's Cloudflare Worker (`tools/telegram-translate/worker.js`) only notices the zip and calls the **Telegram custom game** workflow (`.github/workflows/telegram-customgame.yml`, `repository_dispatch` `customgame-zip`), which runs `tools/telegram-customgame.py`. A package carries the whole game folder, so it is usually far over the 20 MB the Bot API hands out: with the secrets `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` the bot reads it through MTProto (Telethon), fetching only the end of the zip and its few small files, never the game; without them the post goes out with the file and a note that the details could not be read. Setup (a GitHub token for the Worker, the secrets, the Files topic number) is in `tools/telegram-translate/README.md`. `python3 tools/telegram-customgame.py --zip GAME.fliperos-customgame.zip --out DIR` prints the post a zip would make and saves its pictures, without the network.
+
+**Packages in parts (over 2 GB).** The free plan of Telegram takes files of up to 2000 MB (2 GB) and Premium up to 4000 MB, so the [web panel](Web-panel-System#custom-games) offers a bigger package as parts, `GAME.fliperos-customgame.zip.001`, `.002`..., of the size set in a number field (2000 MB by default; the last part is always smaller). The bot and the Worker do not care about the size, only that the last part is smaller than the first. The Worker keeps each part in a Cloudflare KV (`PARTS`, see the README: without it the parts are ignored) and calls the workflow **once**, when parts 1 to k are all there and the last is smaller than the first, with every part in `parts` (up to 10 fields in the payload, which `repository_dispatch` allows). The bot reads the parts as if they were the one zip (`PartsSource`, through MTProto, with one login for all of them) and posts **one card**: the album and the data message, which also says it is a split file and how to join the parts. Then each part gets a reply: sent in the Files topic, the card replies to the first part and each part gets its own reply (which part it is, of how many); sent anywhere else, the card and the parts (by `file_id`, as replies to the card) go to the Files topic and the first part gets the short notice. Parts with a gap or a repeated number, or of different sizes (all equal but the last), get a list of problems as a reply to the first part, with no card.
 
 ## Tests
 

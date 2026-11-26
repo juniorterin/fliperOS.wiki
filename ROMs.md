@@ -4,6 +4,7 @@ Where your games, BIOS, art, memory and saves live on the cabinet, and how to pu
 | --- | --- |
 | [Downloader](Downloader) | MAME ROM and CHD sets by torrent, only the games your filter picks, and the free homebrew games |
 | [BIOS](BIOS) | Download BIOS: the BIOS your games lack, found and downloaded by themselves |
+| [Cheats](Cheats) | `~/cheats`: each emulator and core reads its cheat files by itself |
 | [ROM Cleaner](ROM-Cleaner) | The MAME ROM Cleaner and the CHD Cleaner: only the games that suit your cabinet, from a full romset |
 | [Scraper](Scraper) | Covers, screenshots, logos, videos and descriptions of the games |
 | [Adding games](Adding-games) | Step by step: copy the games, make the frontends see them, names and art |
@@ -22,6 +23,7 @@ Everything is in the home folder, `/home/fliperos`, and each folder is also a ne
 | `~/media` | The art and text the frontends show |
 | `~/nvram` | What arcade games remember without power: settings, credits, scores, unlocks |
 | `~/save` | What you save while playing: saves, save states, memory cards |
+| `~/cheats` | The cheat files, one folder per emulator and per RetroArch core that reads them |
 | `~/config` | Links to each emulator's and frontend's settings |
 | `~/splashscreen` | The boot screen themes |
 
@@ -34,15 +36,18 @@ One folder per emulator, and one per **RetroArch core** in `~/roms/retroarch/<co
 | Folder | What goes in it | Opens in |
 | --- | --- | --- |
 | `mame` | MAME sets (`.zip`, `.7z`) and their CHD folders | GroovyMAME |
+| `hbmame` | HBMAME sets (arcade hacks and homebrews), `.zip`/`.7z` and CHD folders | HBMAME (`hbgroovymame`), installed when its first game is opened ([GroovyMAME](GroovyMAME#hbmame-hbgroovymame)) |
 | `naomi`, `naomi2`, `atomiswave` | MAME sets of these systems, one system per folder | Flycast |
 | `model2` | MAME sets of Model 2 | Keisho |
 | `model3` | MAME sets of Model 3 | Keisho |
+| `odin` | Sega Hikaru and Gaelco 3D MAME sets, `.zip`/`.7z` | Odin, installed when its first game is opened ([More emulators](More-emulators#odin-sega-hikaru-and-gaelco-3d)) |
+| `chihiro` | Sega Chihiro: the game disc (`.7z` of a TOSEC dump, `.cue`, `.gdi`, `.chd`), converted when first opened, or a netboot `.bin` | xemu, installed when its first game is opened ([More emulators](More-emulators#xemu-sega-chihiro)) |
 | `dreamcast` | `.gdi`, `.cdi`, `.chd` | Flycast |
 | `ps1` | `.cue`, `.chd`, `.pbp`, `.m3u` (they open once DuckStation is installed) | DuckStation |
 | `ps2` | `.iso`, `.chd`, `.cso` | PCSX2 |
 | `namco2x6` | Namco System 246/256 games | PCSX2x6 ([Emulators](Namco-246-256)) |
 | `dolphin` | GameCube and Wii (`.iso`, `.rvz`, `.wbfs`) | Dolphin |
-| `openbor/Paks` | OpenBOR games (`.pak`) | OpenBOR |
+| `openbor/Paks` | OpenBOR games (`.pak`). `openbor` is a shortcut to `retroarch/anybor`, the folder of the AnyBOR core | The AnyBOR core of RetroArch, installed when its first game is opened ([OpenBOR](OpenBOR)) |
 | `hypseus` | Laserdisc games | Hypseus Singe |
 | `custom` | The groups of [Custom games](Custom-games), one folder each (made by the Setup) | Its own program |
 | `custom-packages` | Custom game packages to install (`.fliperos-customgame.zip`, [Custom games](Custom-games)) | Install games |
@@ -59,7 +64,8 @@ RetroArch's *system* folder: the loose files in it and the subfolders the cores 
 | `~/bios` itself | The RetroArch cores (`scph5501.bin`…) |
 | `~/bios/dc` | Flycast and its core: `dc_boot.bin`, `dc_flash.bin`, `naomi.zip`, `awbios.zip`… |
 | `~/bios/ps2` | PCSX2 |
-| `~/bios/mame` | GroovyMAME's BIOS and devices: `neogeo.zip`, `qsound.zip`… (they also work from `~/roms/mame`) |
+| `~/bios/mame` | GroovyMAME's BIOS and devices: `neogeo.zip`, `qsound.zip`… (they also work from `~/roms/mame`, and HBMAME reads them too) |
+| `~/bios/hbmame` | HBMAME's own BIOS and devices, if they differ from MAME's |
 
 A BIOS left in a games folder shows up as a game in the frontend, so keep them here.
 
@@ -97,13 +103,18 @@ What the arcade games remember without power: dip settings, credits, the scores 
 **Unlocked arcade memory.** FliperOS comes with the memory of several games with their hidden content already unlocked:
 
 - in GroovyMAME: Tekken 3, Tekken Tag, Soul Edge, Dead or Alive++, Street Fighter EX and EX2, Rival Schools, Star Gladiator 2, Tech Romancer, Ultimate MK3 and MK II;
+- in the MAME 2010 core of RetroArch: the same games, except MK II (that version of MAME lays its memory out differently) and the Naomi ones. MAME 2010 keeps a game's whole memory in one `<set>.nv` file, so only the games whose file is byte for byte the one of the current MAME come over;
 - in Flycast: the Naomi and Atomiswave games Fightcade 2 brings (KOF XI, Marvel vs. Capcom 2, Power Stone 2, NeoGeo Battle Coliseum…), plus Cannon Spike and Faster than Speed.
 
-Each one is copied only once, and only if the game has no memory of its own yet: what you have played stays, and a game you reset by deleting its folder does not come back. To use an unlock file of your own, close the game and put it in the emulator's folder with the name that emulator writes: `~/nvram/mame/tekken3/at28c16`, `~/nvram/flycast/kofxi.zip.nvmem`.
+Each one is copied only once, and only if the game has no memory of its own yet: what you have played stays, and a game you reset by deleting its folder does not come back. To use an unlock file of your own, close the game and put it in the emulator's folder with the name that emulator writes: `~/nvram/mame/tekken3/at28c16`, `~/nvram/retroarch/mame2010/tekken3.nv`, `~/nvram/flycast/kofxi.zip.nvmem`.
 
 ### `~/save`
 
 What you save while playing, one folder per emulator: `retroarch` (game saves, `.srm`, and save states), `mame` (save states) and `ps2` (PCSX2's memory cards). The [cloud backup](Cloud-backup) can keep it in your cloud.
+
+### `~/cheats`
+
+One folder per emulator that reads cheats (`mame`, `hbmame`, `ps2`, `namco2x6`, `ps1`, `flycast`, `dolphin`) and one per RetroArch core that has them (`retroarch/Snes9x`). A cheat file in its emulator's folder is found by the emulator when the game starts, in the format and with the name that emulator asks for. All of it, with the emulators that have no cheats, is in [Cheats](Cheats).
 
 ### `~/config`
 
@@ -115,15 +126,15 @@ The boot splash themes, one folder per theme with its `.plymouth` file. The bund
 
 ## Custom folders
 
-**Setup > Games > Folders** shows the whole structure: the folders above and, inside them, each emulator's, each RetroArch core's, each Fightcade emulator's, each BIOS subfolder and each type of art.
+**Setup > Games > Folders > Folder shortcuts** shows the whole structure: the folders above and, inside them, each emulator's, each RetroArch core's, each Fightcade emulator's, each BIOS subfolder and each type of art.
 
-Any of them can have its own **custom folder**: another folder used in its place, for when the ROMs, the art or the BIOS are on another disk (a USB disk, a second drive, mounted by themselves in `/media/fliperos/<label>`). So the MAME 2010 sets can be on one disk and the Model 2 videos on another.
+Any of them can have a **shortcut** (called *Link* or *custom folder* before): another folder used in its place, for when the ROMs, the art or the BIOS are on another disk (a USB disk, a second drive, mounted by themselves in `/media/fliperos/<label>`). So the MAME 2010 sets can be on one disk and the Model 2 videos on another.
 
-- **Link this to another folder:** the folder becomes a link to the chosen one, and the folder used until then is renamed next to it with `old-` in the name (`~/roms/old-mame`), with everything in it. Nothing is copied or deleted.
-- **Change the custom folder** swaps the link of a folder that already has one.
-- **Unlink the custom folder:** the link goes away and the `old-` folder gets its name back. Nothing is deleted from the custom folder.
+- **Point it to a folder on another disk:** the folder becomes a link to the chosen one, and the folder used until then is renamed next to it with `old-` in the name (`~/roms/old-mame`), with everything in it. Nothing is copied or deleted.
+- **Change where it points** swaps the link of a folder that already has one.
+- **Remove the shortcut:** the link goes away and the `old-` folder gets its name back. Nothing is deleted from the other disk.
 
-Each line says whether the folder has a custom folder, or how many folders inside it have one. Everything that looks in the folder (emulators, frontends, the Scraper, the network shares) goes through the link. A disk that isn't connected shows as *not found*, and that folder is left alone.
+Each line says what the folder keeps, whether it has a shortcut (and where it points), or how many folders inside it have one. Everything that looks in the folder (emulators, frontends, the Scraper, the network shares) goes through the link. A disk that isn't connected shows as *not found*, and that folder is left alone. The screens and the web panel that tell you where to put something say where the folder really is when it is a shortcut. A whole disk, in the FliperOS structure or in the folders Batocera uses, is in **Folders > External storage**: see [External storage](External-storage).
 
 ## Free games
 

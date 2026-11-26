@@ -38,7 +38,7 @@ The first boot has nothing to choose about what opens at power on: it is the Fli
 
 ## The FliperOS menu
 
-The title shows the cabinet's name and IP address, the network use and how full the disk is.
+The title shows the cabinet's name and IP address, the network use and how full the disk is. Next to the name of FliperOS comes its version and, after a comma, the number of the last update applied: `0.28, u100` is version 0.28 with updates up to the 100th ([Updates and versions](Updates-and-versions)). Without an update applied, only the version shows.
 
 | Item | What it does |
 | --- | --- |
@@ -67,7 +67,7 @@ The items come in the order you set up a cabinet. A balloon under the list says 
 - **Games**: [Games Setup](Setup-Games)
   - Emulators & Games, Frontend, Extras ([Games Setup](Setup-Games))
   - Custom games ([Custom games](Custom-games))
-  - Folders ([ROMs, BIOS and artwork](ROMs#custom-folders))
+  - Folders: Folder shortcuts and External storage (a second disk, a Batocera filesystem, formatting) ([External storage](External-storage))
   - Downloader and Download BIOS ([ROMs, BIOS and artwork](ROMs))
   - Cleaner, Scraper, AttractPlus ROM List ([ROMs, BIOS and artwork](ROMs), [Scraper](Scraper))
 - **Joysticks**: [Controls](Controls)
@@ -120,7 +120,7 @@ The cabinet in a browser on the same network, a phone too: **http://fliperos.loc
 - The menu runs as root inside `sudo`'s pseudo-terminal. **Start frontend** and **Start desktop** make the Setup exit, and `fliperos-tty1` opens the launcher on tty1 itself, as at boot: X opened from the Setup couldn't switch VT.
 - The quiet boot: the Limine menu is hidden (`quiet: yes`; a key during its 3 seconds shows it, with the diagnostics entry), the kernel line has `quiet loglevel=3 rd.udev.log_level=3 udev.log_level=3 vt.global_cursor_default=0`, the automatic login writes nothing (`agetty --skip-login --noissue`, `~/.hushlogin`), and `kernel.printk = 3 4 1 3` in `/etc/sysctl.d/99-fliperos-console.conf` keeps kernel messages off the screen after boot.
 - `fliperos-tty1` takes the splash down right before the launcher, the menu, the first boot or the update notice. Ubuntu's `plymouth-quit` only takes it down after 90 seconds, as a safety net.
-- The graphical menu is `fliperos-setup/gui/fliperos-gui` (pygame) in `--serve` mode. The Setup's screens send each screen to it instead of calling Gum, so both menus share the same code (`lib/ui.sh`). It draws a 320x240 screen stretched to 640x240, in KMS on the console, or in a window from the desktop's *FliperOS Setup* shortcut.
+- The graphical menu is `fliperos-setup/gui/fliperos-gui` (pygame) in `--serve` mode. The Setup's screens send each screen to it instead of calling Gum, so both menus share the same code (`lib/ui.sh`). It draws a 320x240 screen stretched to 640x240, in KMS on the console, or in a window from the desktop's *FliperOS Setup* shortcut. Choosing an item or going back plays a 0.3 s zoom between the two screens (`gui/navfx.py`), 60 frames a second by the clock, over the live background. Every pygame program of the Setup and the frontend asks SDL for vsync before opening the video (`theme.request_vsync()`, which sets `SDL_RENDER_VSYNC=1`): without it SDL's KMS driver flips the picture in the middle of the scan and the screen tears.
 - The controller-as-keyboard is the `fliperos-padkeys` service (Python, the kernel's `uinput`). It only translates while `/run/fliperos/padkeys` exists, which the Setup creates when it opens and deletes when it exits, so frontends, emulators and the desktop read the controller by themselves.
 - The first boot is `screens/first-boot.sh`; `/etc/fliperos/firstboot` marks it as pending.
 

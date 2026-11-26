@@ -29,10 +29,11 @@ See [Updates and versions](Updates-and-versions).
 
 | Command | What it does |
 | --- | --- |
-| `fliperos-customgame inspect\|pending\|install\|pack\|run` | Custom game packages ([Custom games](Custom-games)) |
+| `fliperos-customgame inspect\|pending\|install\|pack\|parts\|join\|run` | Custom game packages; `parts PART` and `join PART` for a package in parts (`.zip.001`, `.002`...) ([Custom games](Custom-games)) |
 | `fliperos-squashgames pack\|unpack\|remove DIR`, `list`, `mount-all`, `umount-all` | Packed game folders (squashfs) |
 | `fliperos-portproton check\|install\|versions\|run EXE` | PortProton, for Windows games |
-| `fliperos-downloader status\|start\|pause\|resume\|add\|remove` | The ROM/CHD torrent downloader ([Downloader](Downloader)) |
+| `fliperos-downloader status\|start\|pause\|resume\|add\|remove\|fetch-sets` | The ROM/CHD torrent downloader ([Downloader](Downloader)); `fetch-sets` brings a few sets for a game |
+| `fliperos-chihiro-prepare run\|inspect DISC` | Sega Chihiro: turns a disc into the netboot image xemu opens ([More emulators](More-emulators#xemu-sega-chihiro)) |
 | `fliperos-bios check --wants FILE`, `index` | Download BIOS ([BIOS](BIOS)) |
 | `fliperos-romclean scan\|chds\|apply\|options\|romlist\|uses\|buttons` | The MAME ROM Cleaner and its tables ([ROM Cleaner](ROM-Cleaner)) |
 | `fliperos-openbor-meta info PAK` | What an OpenBOR pak has ([OpenBOR](OpenBOR)) |
