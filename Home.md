@@ -62,7 +62,7 @@ The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the 
 | Page | What it covers |
 | --- | --- |
 | [ROMs, BIOS and artwork](ROMs) | The folders in `~` (`roms`, `bios`, `media`, `nvram`, `save`, `cheats`, `config`), unlocked arcade memory, custom folders on another disk |
-| [External storage](External-storage) | Folder shortcuts, a second disk with the FliperOS folders, a Batocera filesystem with a core for each console, formatting a disk |
+| [External storage](External-storage) | Folder shortcuts, a second disk with the FliperOS folders, a Batocera filesystem with a core for each console, formatting a disk, a network folder (NAS, RetroNAS, PC) |
 | [Downloader](Downloader) | MAME ROM and CHD sets by torrent, only the games your filter picks, and the free homebrew games |
 | [BIOS](BIOS) | Download BIOS: what it looks for, RetroBIOS and the reference pack, the check at each menu opening |
 | [Cheats](Cheats) | `~/cheats`: one folder per emulator and RetroArch core, each one reads its own cheats when the game starts |
