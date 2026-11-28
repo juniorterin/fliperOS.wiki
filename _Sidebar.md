@@ -82,6 +82,7 @@
   - [Versus score](Versus-score)
   - [Scoreboard games](Scoreboard-games)
 - [Multiple monitors](Multiple-Monitors)
+  - [Screen switch](Screen-switch)
 - [DIY hardware](DIY-hardware)
 - [Latency](Latency)
   - [CPU and speed](CPU-and-speed)
