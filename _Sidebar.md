@@ -27,11 +27,13 @@
   - [Power and volume buttons](Power-and-volume-buttons)
   - [Desktop and theme](Desktop)
   - [Remote access](Remote-access)
+  - [Usage report](Usage-report)
 
 **Frontends**
 
 - [Frontends](Frontends)
   - [FliperOS frontend](FliperOS-frontend)
+  - [Themes](Themes)
   - [Frontend controls](Frontend-controls)
   - [Physical media](Physical-media)
   - [Attract-Mode Plus](Attract-Mode-Plus)

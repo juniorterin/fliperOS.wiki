@@ -6,7 +6,7 @@ The media is **installation-only** and follows the GroovyArcade flow: a boot men
 
 The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the cabinet, and a text menu made with [Gum](https://github.com/charmbracelet/gum) over SSH, both in the **Dracula** theme and drawn for the tube.
 
-> In development: 0.31 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT, and updates keep coming between versions.
+> In development: 0.32 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT, and updates keep coming between versions.
 
 [![Telegram group](https://img.shields.io/badge/Telegram-join%20the%20group-26A5E4?logo=telegram&logoColor=white)](https://t.me/fliperos15khz) Questions, photos of your cabinet and help from other users. Each release is posted there with pictures and how the new features work.
 
@@ -45,6 +45,7 @@ The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the 
 | [Power and volume buttons](Power-and-volume-buttons) | What the power button does on each screen, the volume keys, shutting down |
 | [Desktop and theme](Desktop) | LXDE, the programs in the menu, disks, the controller as a mouse, the Dracula theme |
 | [Remote access](Remote-access) | SSH and SFTP, the network share, AI assistants, lab mode |
+| [Usage report](Usage-report) | The anonymous daily report for the FliperOS statistics: what goes, how to turn it off |
 
 ## Frontends
 
@@ -52,6 +53,7 @@ The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the 
 | --- | --- |
 | [Frontends](Frontends) | Which frontend, choosing the one that opens at boot, where FliperOS keeps your lists and favourites |
 | [FliperOS frontend](FliperOS-frontend) | The default game list: the system strip, three views, clones, RECENT and FAVOURITES, switch animations, the game menu, filters, the Tab menu, attract and commercial modes, the vertical monitor |
+| [Themes](Themes) | The frontend drawn by an HTML theme (beta): installing a `.fliperos-theme.zip`, the Esqueleto theme, making your own, the SDK |
 | [Frontend controls](Frontend-controls) | The buttons, the controls guide, coin + Start to quit, coin + button 1 for the emulator menu, changing them, joypad guides |
 | [Physical media](Physical-media) | CDs, DVDs and cartridges (OSCR) in the frontend: play, rip to the folder, boot from media, the reader's firmware |
 | [Attract-Mode Plus](Attract-Mode-Plus) | The Arcadeflow theme, real game names, the romlists and their cleanup, the art lines, an emulator by hand |

@@ -40,11 +40,12 @@ The **lobby** of a game lists who is LOOKING, who is PLAYING (with the score as 
 
 ## The game comes from the other cabinet
 
-A cabinet without the game gets it from one that has it: the ROM, its parent, the BIOS and the devices it needs, and the tracks of a Dreamcast .gdi or .cue. Only the files it lacks are copied, straight from cabinet to cabinet, with the speed on screen. **The server never keeps a ROM.** The copy happens only over a direct connection: over the relay the game shows as NEEDS THE ROM.
+A cabinet without the game gets it from one that has it: the ROM, its parent, the BIOS and the devices it needs, and the tracks of a Dreamcast .gdi or .cue. Only the files it lacks are copied, straight from cabinet to cabinet, with the speed on screen. **The server never keeps a ROM.**
 
 ## Emulators online
 
-- **GroovyMAME and HBGroovyMAME: rollback**, with a FliperOS patch (`packaging/patches/groovymame/0002-rollback.patch`). No cabinet waits for the other one's frame: the game goes on with a guess of the other player's input and, when the real input arrives, goes back up to 8 frames and redoes them without showing them or playing their sound. On the cable at home GroovyMAME still uses the lockstep. Both cabinets need the GroovyMAME and HBGroovyMAME packages of update 124; an older build plays in lockstep, with input delay.
+- **GroovyMAME and HBGroovyMAME: rollback**, with a FliperOS patch (`packaging/patches/groovymame/0002-rollback.patch`). No cabinet waits for the other one's frame: the game goes on with a guess of the other player's input and, when the real input arrives, goes back up to 8 frames and redoes them without showing them or playing their sound. On the cable at home GroovyMAME still uses the lockstep. **Online there is no lockstep:** the pages list only the games whose MAME driver has save states (the rollback saves and loads the state every frame), from a list the GroovyMAME package makes from its own `-listxml` when it is built. A cabinet with an older GroovyMAME or HBGroovyMAME package (before 0.289.222f-1fliperos4 and 0.289.6-1fliperos3) has no GROOVYMAME or HBGROOVYMAME page until it updates.
+- **No Dolphin online**: its net play has a fixed input buffer (no rollback); it plays only on the cable at home.
 - **Flycast: GGPO** (also rollback) for Naomi, Naomi 2, Atomiswave and **Dreamcast**. In a Dreamcast match both cabinets start from a factory console memory and blank VMUs, so the two consoles are the same (GGPO compares them), and your own memory cards come back when the game closes.
 - **RetroArch: its own net play** (rollback too), with the cores that have deterministic save states, and an input delay of 1 to 3 frames set from the ping.
 
@@ -52,7 +53,7 @@ See also [GroovyMAME](GroovyMAME), [Flycast](Flycast) and [RetroArch](RetroArch)
 
 ## The connection
 
-Each match gets its own **WireGuard tunnel** between the cabinets, with a key of its own. The Matchmaker first opens a direct path through the routers (the server only introduces the cabinets). Only when both are behind a NAT that blocks it (CGNAT, symmetric NAT) the match goes through a **relay**, which carries only the inputs, never files. **RELAY ONLY** in the options always uses the relay and keeps your IP hidden from the other player.
+Each match gets its own **WireGuard tunnel** between the cabinets, with a key of its own. The Matchmaker opens a direct path through the routers (the server only introduces the cabinets): the same house by the LAN, then IPv6 when both have it, then the public address. **There is no relay**: when both cabinets sit behind a NAT that blocks it (CGNAT, symmetric NAT), the party ends with NO DIRECT PATH TO THE OTHER CABINET. IPv6 on both routers usually solves it. After each online game the cabinet sends the server a short summary of how the network went (frames that waited, the ping in the game, the path), so a match that stuttered can be explained.
 
 A network cable plays better than Wi-Fi: every player shows a cable or a Wi-Fi icon, and the ping bars go green, yellow, orange and red.
 
@@ -79,5 +80,4 @@ Tab opens the frontend's options with a MATCHMAKER OPTIONS section:
 | CONNECTION | Cable or Wi-Fi and the ping to the server |
 | SHOW MY GAME | Shows the others which game you are playing |
 | AUTO-ACCEPT | Takes duels and lets people into your party without asking |
-| RELAY ONLY | Always through the relay, your IP hidden |
 | ROOM SONAR | The pulse sound of the waiting room |
