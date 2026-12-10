@@ -81,6 +81,7 @@
 - [LED displays](LED-displays)
   - [Pixelcade](Pixelcade)
   - [ZeDMD](ZeDMD)
+  - [ArcadeDMD](ArcadeDMD)
   - [Versus score](Versus-score)
   - [Scoreboard games](Scoreboard-games)
 - [Multiple monitors](Multiple-Monitors)

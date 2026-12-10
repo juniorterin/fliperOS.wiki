@@ -20,11 +20,13 @@ Under the title, on every page, a small line shows the resolution, the two frequ
 | **Video configuration** | The picture settings below (video only), and the profile they are saved to |
 | **Emulator menu** | Closes this menu and opens the emulator's own: RetroArch's Quick Menu, MAME's, Flycast's, the PCSX2 and DuckStation pause menu, the Keisho overlay. Only in an emulator that has one |
 | **Controller configuration** | Only controller things, and only when there is something to set: **GunCon 2** (while the light gun is connected) and **Joystick to keyboard** (in a custom game). See [Controller configuration](#controller-configuration) |
+| **Marquee** | Only while a marquee is connected (a ZeDMD or a Pixelcade): the whole [Setup > Marquee](LED-displays#setup--marquee). See [Marquee](#marquee) |
 | **Media capture** | In a game: records the game's art for the frontend, as the scraper would. **Thumbnail** takes a picture of the screen (`~/media/snap/<folder>/<game>.png`, always 4:3). **Preview video (30 s)** records 30 seconds at 60 fps with the game's sound (`~/media/preview/<folder>/<game>.mp4`; the sound needs the live screen's sound on, otherwise the file has a silent track). The menu closes first so it is not in the picture, a blue bar says "Recording 30 s", then "saved" (or why it failed), and the menu shortcut stays off while it records. The game is found in the frontend's lists the same way the web panel finds it; a program that is in no games folder has no capture |
+| **Sonar** | On or off, in a game opened from the frontend with the [sonar](Matchmaker#the-sonar) (the bridge to the Matchmaker); the menu stays open |
 | **Close OSD menu** | Closes this menu, putting back what wasn't saved |
 | **Quit** | Closes the game, like the frontend's Exit game shortcut |
 
-Over a frontend there is no Emulator menu nor Quit.
+Over a frontend there is no Emulator menu nor Quit. In a game the [Matchmaker](Matchmaker) opened while its party waits, the waiting bar shows over the menu.
 
 ## Video configuration
 
@@ -41,6 +43,17 @@ Only video settings: picture, geometry, colour, scanlines and the profile they a
 | **16:9 crop** | In a custom game | Off or On: the game opens in a 16:9 screen and the tube shows only its middle, in 4:3 (see [16:9 crop](#169-crop)). Saved in the game's `.cfg`, and it counts the next time the game opens (the menu says *REOPEN THE GAME*) |
 
 **Save** and **Back** are at the bottom. Leaving without saving puts everything back (the 16:9 crop is written at once, not by Save).
+
+## Marquee
+
+The same settings as [Setup > Marquee](LED-displays#setup--marquee), with the game open. They are not part of the video profiles: each change is saved at once and stays when the menu closes.
+
+| Item | When it shows | What it does |
+| --- | --- | --- |
+| **Game name**, **NOW PLAYING 3D intro**, **During the game**, **High scores** | Always | How the next game opens on the marquee |
+| **Images** | Always | Art size and colours; in Original, saturation (the logo standing out) and its method; in Monochrome, its colour. Changing Colours swaps those rows at once. Only the game art changes, and the ZeDMD shows it with each new value as you go |
+| **Scoreboard** | In a game the scoreboard can read (a Fightcade detector, Keisho or a line of the table) | The versus scoreboard and first to (FT). The player names are set in the Setup or the web panel |
+| **Replay the opening** | Always | The open game's opening again on the marquee, as it is set now |
 
 ## Controller configuration
 
@@ -104,12 +117,13 @@ The light gun's screen flash and its timing: **Screen flash**, flash brightness,
 
 ## Bars that don't take the controls
 
-Two bars show over the game for a few seconds, without opening the menu:
+Bars show over the game, without opening the menu:
 
 - **Volume**, for 2 seconds, when a volume key is pressed.
+- **Online**: WAITING FOR AN OPPONENT for 10 seconds when the [Matchmaker](Matchmaker) host plays while it waits, and the [sonar](Matchmaker#the-sonar) notice of a party in a favourite (hold START to go in). The achievements wait while it shows.
 - **Achievements**, for 5 seconds, when you unlock a [RetroAchievements](RetroAchievements) achievement: the trophy with a ring that draws itself, the title (it scrolls when it doesn't fit) and a green line that empties.
 
-Both follow the game's frame, so they fit any resolution and a vertical monitor. Below 200 pixels wide or tall, the achievements bar gets lower, with a smaller trophy.
+They follow the game's frame, so they fit any resolution and a vertical monitor. Below 200 pixels wide or tall, the achievements bar gets lower, with a smaller trophy.
 
 ## Where it opens
 
