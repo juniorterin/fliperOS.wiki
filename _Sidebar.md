@@ -34,6 +34,7 @@
 - [Frontends](Frontends)
   - [FliperOS frontend](FliperOS-frontend)
   - [Themes](Themes)
+  - [Theme tutorial](Theme-tutorial)
   - [Frontend controls](Frontend-controls)
   - [Physical media](Physical-media)
   - [Attract-Mode Plus](Attract-Mode-Plus)
