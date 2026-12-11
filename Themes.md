@@ -4,7 +4,7 @@ FliperOS comes with **Esqueleto**, the example theme: it does everything the def
 
 ## Turning it on
 
-**Setup > Games > Frontend > Themes > Engine** picks **HTML themes (beta)** or **Classic**. In the [web panel](Web-panel) it is **Setup > Games > Themes**. It counts the next time the frontend opens.
+**Setup > Games > Frontend > Themes > Engine** picks **HTML themes (beta)** or **Classic**. In the [web panel](Web-panel) it is **Setup > Games > Themes**. It counts the next time the frontend or the Matchmaker opens.
 
 The engine needs the Qt WebEngine packages. They come with the ISO and with the System Update. Without them the item says so.
 
@@ -52,17 +52,23 @@ The changes are kept in that browser until **Save on the cabinet** writes them t
 The copy comes with a **Claude skill** for making themes, in the hidden folder `.claude/skills/fliperos-theme/` of your theme. It teaches Claude this page, the rules of the tube (320x240, crisp motion, no internet, memory) and a checklist, so you can just say what you want ("a list on the left like a VHS menu, green on black") and look at the result on the cabinet.
 
 - **Claude Code**: open your theme's folder (the `themes` share, `\\fliperos\themes\<your-name>`) and ask. The skill is found by itself.
-- **Claude Code, from the internet**: the skill is also in the FliperOS repository. Paste this to install it and start:
+- **Claude Code, from the internet**: the skill is also in the FliperOS repository. Open Claude Code in the folder where you want the theme (your theme's folder in the `themes` share, or an empty folder on your PC) and paste this. It installs the skill and starts it at once; change the last two lines to the theme you want:
 
   ```
-  Install the FliperOS theme skill: download
-  https://raw.githubusercontent.com/juniorterin/fliperOS/main/fliperos-setup/gui/theme-skill/fliperos-theme/SKILL.md
-  to ~/.claude/skills/fliperos-theme/SKILL.md and
-  https://raw.githubusercontent.com/juniorterin/fliperOS/main/fliperos-setup/gui/theme-skill/fliperos-theme/references/themes-api.md
-  to ~/.claude/skills/fliperos-theme/references/themes-api.md.
-  Then use it to make me a FliperOS theme in this folder: a list on the left
-  like a VHS menu, green on black, with the game's picture on the right.
+  Install the fliperos-theme skill from GitHub and run it:
+  1. Download
+     https://raw.githubusercontent.com/juniorterin/fliperOS/main/fliperos-setup/gui/theme-skill/fliperos-theme/SKILL.md
+     to ~/.claude/skills/fliperos-theme/SKILL.md
+  2. Download
+     https://raw.githubusercontent.com/juniorterin/fliperOS/main/fliperos-setup/gui/theme-skill/fliperos-theme/references/themes-api.md
+     to ~/.claude/skills/fliperos-theme/references/themes-api.md
+  3. Run the /fliperos-theme skill now. If it is not listed yet, read the
+     SKILL.md you just saved and follow it from Step 0.
+  4. With it, make me a FliperOS theme in this folder: a list on the left
+     like a VHS menu, green on black, with the game's picture on the right.
   ```
+
+  The skill stays installed: next time, type `/fliperos-theme` followed by what you want, or just ask for a FliperOS theme.
 - **claude.ai** or the Claude app: zip the `fliperos-theme` folder from `.claude/skills/` and add it in **Settings > Capabilities > Skills**; then upload or paste your theme's files.
 - A theme that did not come from a copy gets it with `/opt/fliperos/bin/fliperos-theme skill ~/themes/<id>`.
 
@@ -107,7 +113,7 @@ To share it, zip the folder. The zip may have `theme.json` at the top or everyth
 | `id` | The folder name on the cabinet: lowercase letters, digits and `-`, up to 40. Not `fliperos` (the default theme). A theme with the `id` of one that comes with FliperOS takes its place. |
 | `name`, `version`, `author` | Shown in the Setup and the web panel. |
 | `api` | The SDK version the theme was written for. Today it is `1`. A newer number is refused until the cabinet is updated. |
-| `parts` | The page of the theme: `frontend`. Only the frontend has themes; the Matchmaker and the Setup menu always look the same. |
+| `parts` | The pages of the theme: `frontend` and `matchmaker` (the [FliperOS Matchmaker](#the-matchmaker-part)). A theme without the `matchmaker` page opens the default theme's one there. The Setup menu always looks the same. |
 | `screen` | `320x240` (default): the page is 320x240 and the cabinet scales it to the tube with sharp pixels. `native`: the page is the size of the screen mode. |
 | `vertical` | `true` if the theme also works on a [vertical monitor](Monitors), where the page is 240x320. Without it, a vertical cabinet opens a theme that does (Esqueleto). |
 | `sounds` | Your sounds for the events `move`, `enter`, `back`, `open`, `close` and `alert`. With the theme's **Theme sounds** option on (the default) they play instead of the frontend sounds, at the volume set in Frontend sounds. |
@@ -163,6 +169,8 @@ fliperos.input.on(ev => {
 | `state` | What the theme saved before the last game (see below) |
 | `returned` | The id of the game that just closed, or `null` |
 | `first` | `true` on the first page of this frontend session, `false` when coming back from a game: the default theme shows the controls guide only then |
+| `radar` | The SONAR, FliperOS's online radar (the frontend's bridge to the Matchmaker): `available`, `on`, `lit` (the online ids of the games someone is playing online now) and `notice` (a party opened in one of the person's favourites, or `null`); the `radar` event brings it again when it changes. The default theme draws the gloves on the games that play online and the notice bar; FliperOS reads START held on the notice and opens the Matchmaker in that party |
+| `controls_first` | `true` until the person has gone through **Frontend controls** once: the default theme opens it (`fliperos.menu.controls()`) before the guide, the first time, as the classic frontend does |
 | `frontend` | What the classic frontend keeps in `frontend.json`, so a theme can open where it was and follow the Frontend options: `mode` (the view), `category` and `game` (where the cursor was), `positions` (the cursor in each system), `filters` and `control_filters` (each system's filter and control type), `clones` (show clones), `folders` (group by folder), `transitions`, `power_exit`, `coin_minutes` |
 | `commercial`, `credit` | Commercial mode is on, and the seconds of credit left (`null` when it is off) |
 | `sounds` | The Frontend sounds state (see [Sound](#sound-settings-and-news)) |
@@ -267,6 +275,10 @@ const r = await fliperos.menu.open({
 // r: {action, changed, frontend, refresh, keep, say}
 ```
 
+`fliperos.menu.controls()` opens **Frontend controls** by itself (the same screen as the menu's FRONTEND CONTROLS): what each panel control, joypad button and key does, the game shortcuts (EXIT GAME, EMULATOR MENU, OSD MENU) and the guide's layout. While it is open, FliperOS reads the controls and the keyboard (the next one pressed is the one picked) and the menu draws what it sends in the `controls` event `{screen}` (`{overlay, ov, view}`; on leaving, `screen: null` and `leave`: `"options"` or `"guide"`). When it closes, `r.controls` is `true` and `r.guide` says to show the guide now (the first time). Read `fliperos.controls()` again afterwards: the guide may have changed.
+
+With the SONAR on, the game menu has an **ONLINE** tile after PLAY on the games that play online: PARTY, or a DUEL first to N on the games with a versus scoreboard; the Matchmaker opens already playing, waiting for someone, and your page comes back when it closes. The menu's **SONAR** row (FRONTEND OPTIONS) turns it on and off.
+
 `fliperos.menu.game({game})` is the game menu, for button 1 on a game: the same in every theme (PLAY, FAVOURITE, ACHIEVEMENTS and MORE, with the game's page and its achievements list). When it closes, `r.action` is `"play"` if the game was chosen, and `r.frame` a picture of the menu at that moment: the animation of opening the game is yours (the default theme turns the TV off over its screen and the menu; Esqueleto grows into the picture and goes dark), and then you call `fliperos.launch(id)`. `r.favourite` says the star changed.
 
 Values that fit side by side are shown as chips, the others as one chip with arrows. When the menu closes, `r.refresh` says the games changed (hidden, renamed, deleted, classified: read them again, on `r.keep`), `r.changed` your options that changed (`{key: value}`), `r.frontend` the Frontend options that changed (`clones`, `folders`...), `r.action` the action line chosen and `r.say` a message still running (`[text, seconds]`), to show it yourself. **Theme sounds** and the theme switch come with the menu.
@@ -350,6 +362,17 @@ Every screen also has `boot` (`true` in the boot from media). `fliperos.flow.act
 - `fliperos.library.scrape(id, auto)` looks the game's art up on the internet, through FliperOS. With `auto`, only what is missing, and not again for 30 days: the default theme does it for a game left under the cursor. The `scraped` event says when it ends.
 - `fliperos.exit()` closes the frontend. `fliperos.log(text)` writes to `/opt/fliperos/logs/fliperos-ui.log`, where the page's errors go too.
 - `fliperos.call(name, args)` is the plain call to the backend that all of the above use; the only one meant for themes directly is `"frontend"` (see [Remembering where it was](#remembering-where-it-was)). `fliperos.api` is the SDK version and `fliperos.boot` the `boot` object.
+
+### The Matchmaker part
+
+The `matchmaker` page draws the [FliperOS Matchmaker](Matchmaker). Unlike the frontend, the Matchmaker does not run in the page: the classic program runs in FliperOS without a screen (`gui/uimm.py`), with its controls, sounds, music, network and games, and sends what it would draw. The page only draws it. `boot.part` is `"matchmaker"`.
+
+- `fliperos.on("mm", msg => ...)`: the Matchmaker's state, `{set: {field: value}, games: {id: game}, now}`. The first event of a page brings every field; the next ones only the fields that changed. A game comes once in `games` (pygame's fields: `Name`, `Title`, `Year`, `Players`...) and, inside `set`, as `{"$g": id}`. `{"$inf": 1}` is an endless time (JSON has no infinity). `now` is FliperOS's clock (seconds) when the event left: count the time of the animations from it. `set.bg` is the background FliperOS picked (`stars`, `snow`, `water`, `fire`, `smoke`).
+- The fields are the classic Matchmaker's own (`screen`: `home`, `checking`, `offline`, `lobby`, `room`, `transfer`, `swipe`, `result`, `restore`, `updating`, `updated`; `overlay`, `card`, `message`, `duel`, `rows`, `cursor`...). The default theme's `matchmaker/mm.js` turns them into the drawing of `gui/mmview.py` with `/sdk/pixel/mmview.js`, pixel for pixel: the easy way to a Matchmaker of your own is to copy it and change the drawing.
+- The keys go to the Matchmaker straight from the controller, never through the page. In a PC browser (`FLIPEROS_UI_DEV`), `fliperos.input.press(action)` also sends the key to the Matchmaker (`fliperos.call("matchmaker", {op: "key", action})`).
+- Call `fliperos.ready()` after the first frame drawn. When the Matchmaker opens a game the page closes; it opens again when the game ends and gets everything in its first event.
+
+To try it without other players, `tools/matchmaker/bots.py` runs a local Matchmaker server and make-believe cabinets that follow a script (rooms with people, open parties, knocks, duel cards, fist bumps, players leaving); point the Matchmaker at it with `FLIPEROS_MATCHMAKER_URL=ws://127.0.0.1:8080/ws`.
 
 ## Everything a theme can show
 
