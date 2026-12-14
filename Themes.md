@@ -4,9 +4,9 @@ FliperOS comes with **Esqueleto**, the example theme: it does everything the def
 
 ## Turning it on
 
-The HTML themes are the default. A machine with 2 GB of memory or less opens the classic frontend instead, as the Qt WebEngine is too heavy there. **Setup > Games > Frontend > Themes > Engine** picks either one, **HTML themes (beta)** or **Classic**, on any machine. In the [web panel](Web-panel) it is **Setup > Games > Themes**. It counts the next time the frontend or the Matchmaker opens.
+The HTML themes are the default. A machine with 2 GB of memory or less opens the classic frontend instead, as the Qt WebEngine is too heavy there. Choosing **FliperOS frontend** in **Setup > Frontend** asks which one, **HTML themes** or **Classic** (lighter, good for machines with few resources), on any machine, and then opens the theme gallery. In the [web panel](Web-panel) it is **Setup > Games > Themes**. It counts the next time the frontend or the Matchmaker opens.
 
-The engine needs the Qt WebEngine packages. They come with the ISO and with the System Update. Without them the item says so.
+The engine needs the Qt WebEngine packages. They come with the ISO and with the System Update. Without them the Setup skips the question: only the classic one runs.
 
 ## Installing a theme
 
@@ -15,9 +15,9 @@ Any of these installs it:
 - **Drop the zip in the `themes` folder.** Over the network it is the `themes` share (`\\fliperos\themes`), or `~/themes` on the cabinet. It installs by itself in a few seconds, into `themes/<id>/`, and the zip goes away. A zip still being copied is left alone until it is complete.
 - **Send it from the web panel**, in Setup > Games > Themes: send or drag the zip, and it installs at once.
 - **Double-click it on the [desktop](Desktop).**
-- **Setup > Games > Frontend > Themes > Install the themes in the themes folder now** does the drop at once.
+- The **Install** button of the theme gallery (**Setup > Frontend > FliperOS frontend > HTML themes**) does the drop at once.
 
-Installing does not switch to the theme. Choose it in the frontend, in **Tab > Frontend options > Theme** (left and right go through the installed themes, button 1 switches), in **Setup > Games > Frontend > Themes** or in the web panel. A new version of a theme replaces the old folder whole; the theme's settings stay.
+Installing does not switch to the theme. Choose it in the frontend, in **Tab > Frontend options > Theme** (left and right go through the installed themes, button 1 switches), in the theme gallery of **Setup > Frontend > FliperOS frontend > HTML themes** (each theme with its picture, version, author and description; FliperOS first) or in the web panel. Choosing a theme there turns the HTML engine on. A new version of a theme replaces the old folder whole; the theme's settings stay.
 
 ## The Tab menu
 
@@ -29,13 +29,13 @@ Each theme has its own options, in **Tab > Theme options**, kept for that theme:
 
 A zip that is refused stays in the folder with a `NAME.fliperos-theme.zip.erro.txt` beside it, saying why (in Portuguese and English). The web panel shows the reason too, with a button to remove the zip. A refused zip is not tried again until it changes.
 
-To uninstall, delete the theme's folder in `themes`, or use **Delete a theme** in the Setup or the web panel. The themes that come with FliperOS cannot be deleted.
+To uninstall, delete the theme's folder in `themes`, or use the **Delete** button of the theme gallery or the web panel. The themes that come with FliperOS cannot be deleted.
 
 ## Making a theme
 
 **New to themes?** The [Theme tutorial](Theme-tutorial) builds a handheld-style theme from an empty folder, step by step: a home screen of systems with a SETTINGS gear, and the games in a row of pictures.
 
-The quickest start: **Setup > Games > Frontend > Themes > Copy a theme to make your own**, pick Esqueleto and give it a name. The copy goes to `themes/<your-name>/`, and you can edit it over the network with any text editor. Choose it in the same menu.
+The quickest start: the **Copy** button of the theme gallery (**Setup > Frontend > FliperOS frontend > HTML themes**), pick Esqueleto and give it a name. The copy goes to `themes/<your-name>/`, and you can edit it over the network with any text editor. Choose it in the same gallery.
 
 While your theme is on screen, **saving a file reloads it** on the cabinet in a few seconds, at the same place in the list.
 
@@ -105,6 +105,8 @@ To share it, zip the folder. The zip may have `theme.json` at the top or everyth
   "vertical": false,
   "sounds": { "move": "snd/move.wav" },
   "music": ["music/a.ogg"],
+  "music_loop": false,
+  "intro": "intro.mp4",
   "preview": "preview.png",
   "description": { "en": "Bright and loud.", "pt": "Claro e barulhento." }
 }
@@ -120,6 +122,8 @@ To share it, zip the folder. The zip may have `theme.json` at the top or everyth
 | `vertical` | `true` if the theme also works on a [vertical monitor](Monitors), where the page is 240x320. Without it, a vertical cabinet opens a theme that does (Esqueleto). |
 | `sounds` | Your sounds for the events `move`, `enter`, `back`, `open`, `close` and `alert`. With the theme's **Theme sounds** option on (the default) they play instead of the frontend sounds, at the volume set in Frontend sounds. |
 | `music` | Background music: with **Theme sounds** on, the folder of these files plays instead of the frontend music. |
+| `music_loop` | `true`: the track that starts plays over and over (a theme with one looping song), and the `music` event, the NOW PLAYING bar, comes only once, not each time it starts again. Default `false`: one track after another, NOW PLAYING for each. |
+| `intro` | The theme's intro video (WebM or MP4). When the **Intro video** is on (Setup > Frontend, or **Tab > Frontend options > INTRO VIDEO**), this video plays instead of the one from the `media/fliperos-intro` folder. The INTRO VIDEO row then says THEME. Any button skips it. FliperOS plays it over the whole page when your theme calls `fliperos.ready()`, only on the first opening of the session. A theme with its own opening animation sets `fliperos.intro.auto = false` before `ready()` and calls `await fliperos.intro.play()` when its page is all drawn; the promise resolves when the video is over (at once without one), so the next screen comes with no wait. |
 | `preview` | A picture of the theme (PNG, JPEG, GIF or WebP, ideally 320x240), shown in the web panel. |
 | `description` | A line or two, per language. |
 
@@ -130,6 +134,7 @@ To share it, zip the folder. The zip may have `theme.json` at the top or everyth
 - **Only web files:** html, css, js, json, txt, md, png, jpg, gif, webp, svg, ico, bmp, ttf, otf, woff, woff2, wav, ogg, mp3, opus, flac, webm and mp4. Hidden files and folders (`.git`) are left out. No links, no passwords on the zip.
 - **Up to 300 MB and 4000 files.**
 - **The browser is Chromium 87** (Qt 5.15). Modern JavaScript works (modules, async, classes). These CSS features do **not**: `:has()`, `aspect-ratio`, container queries and nested CSS.
+- **The controls guide shows the person's own buttons.** Wherever the theme shows a button (the guide, a footer, a hint), it draws it as the person set up the cabinet, read from `fliperos.controls()` (see [Sound, settings and news](#sound-settings-and-news)): the panel or the joypad in use (`kind`), the panel layout chosen (`panel`, `count`) with each button in its place (`where`, from Buttons layout), the button each function is on (`binds`, from Frontend controls) and, on a joypad, its drawing and names (`pad`, `joy_names`, `roles`). Never a fixed picture or a fixed "B1": the person who moved START or uses a 4-button panel sees the guide of their cabinet. Read it again after the Tab menu closes (Frontend controls may have changed it).
 - **Call `fliperos.ready()` within 8 seconds** of opening. Without it FliperOS thinks the theme is broken and opens the next one: your choice, then the default, then the classic frontend.
 
 ### Your screens, your way
@@ -181,7 +186,7 @@ fliperos.input.on(ev => {
 | `state` | What the theme saved before the last game (see below) |
 | `returned` | The id of the game that just closed, or `null` |
 | `first` | `true` on the first page of this frontend session, `false` when coming back from a game: the default theme shows the controls guide only then |
-| `radar` | The SONAR, FliperOS's online radar (the frontend's bridge to the Matchmaker): `available`, `on`, `lit` (the online ids of the games someone is playing online now) and `notice` (a party opened in one of the person's favourites, or `null`); the `radar` event brings it again when it changes. The default theme draws the gloves on the games that play online and the notice bar; FliperOS reads START held on the notice and opens the Matchmaker in that party |
+| `radar` | The SONAR, FliperOS's online radar (the frontend's bridge to the Matchmaker): `available`, `on`, `lit` (the online ids of the games someone is playing online now), `players` (`{online id: people playing it now}`, for the lit ones), `notice` (a party opened in one of the person's favourites, or `null`) and `local` (a party opened by a cabinet on the local network, or `null`); the `radar` event brings it again when it changes. FliperOS asks the question and draws the notice bar over any theme (see [The SONAR](#the-sonar)); FliperOS reads START held on the notice and opens the Matchmaker in that party. The gloves on the games that play online are the theme's: `fliperos.sonar.marks()` |
 | `controls_first` | `true` until the person has gone through **Frontend controls** once: the default theme opens it (`fliperos.menu.controls()`) before the guide, the first time, as the classic frontend does |
 | `frontend` | What the classic frontend keeps in `frontend.json`, so a theme can open where it was and follow the Frontend options: `mode` (the view), `category` and `game` (where the cursor was), `positions` (the cursor in each system), `filters` and `control_filters` (each system's filter and control type), `clones` (show clones), `folders` (group by folder), `transitions`, `power_exit`, `coin_minutes` |
 | `commercial`, `credit` | Commercial mode is on, and the seconds of credit left (`null` when it is off) |
@@ -213,7 +218,7 @@ The screen is always the same 320x240 page, whatever the tube shows (240p, 480i,
 
 ### The games
 
-- `fliperos.library.categories()`: the systems, `[{key, name, arcade, platform, count, icon, logo, system}]`. `key` is the system's folder (`mame`, `batocera/snes`...), `count` its number of games (`null` until it was counted once), `icon` the name of its emulator's icon and `logo` the name of its written logo (both drawn by FliperOS: see [FliperOS pictures](#fliperos-pictures-fonts-and-libraries)). `system` is what FliperOS knows about it (`null` for a group of your own games): `type` (`arcade`, `console`, `computer`, `handheld`, `pinball`, `collection`, `other`), `maker` (who made the hardware), `year`, `label` (its full name), `short`, `display` (`crt` or `lcd`), `resolution`, `vertical`, `media` (`rom`, `disc`, `folder`, `file`), `control` and `controllers`. Esqueleto's `js/catalog.js` and README show what a theme can make of it: kinds of system, its own logos, every tag of a game, logos for the companies.
+- `fliperos.library.categories()`: the systems, `[{key, name, arcade, platform, count, icon, logo, logo_key, system, emulator, recomp}]`. `key` is the system's folder (`mame`, `batocera/snes`...), `count` its number of games (`null` until it was counted once), `icon` the name of its emulator's icon (`null` when FliperOS has none for it: draw your own or nothing) and `logo` the name of its written logo (both drawn by FliperOS: see [FliperOS pictures](#fliperos-pictures-fonts-and-libraries)); `logo_key` is the default theme's own logo file for it, only for that theme. `emulator` is the program that opens its games, `{key, name, core}`: `{key: "retroarch", name: "RetroArch", core: "snes9x"}`, `{key: "groovymame", name: "GroovyMAME", core: null}` (`core` only for RetroArch; `null` for a group of your own games or a program FliperOS does not know). `recomp` is `true` for a system whose games are recompiled to native code rather than emulated (Neo Geo Launcher, CPS-2 Recomp): the default theme puts a RECOMP tag on its tile. `system` is what FliperOS knows about it (`null` for a group of your own games): `type` (`arcade`, `console`, `computer`, `handheld`, `pinball`, `collection`, `other`), `maker` (who made the hardware), `year`, `label` (its full name), `short`, `display` (`crt` or `lcd`), `resolution`, `vertical`, `media` (`rom`, `disc`, `folder`, `file`), `control` and `controllers`. Esqueleto's `js/catalog.js` and README show what a theme can make of it: kinds of system, its own logos, every tag of a game, logos for the companies.
 - `fliperos.library.games(key, filter, ctrl)`: `{key, generation, items, recent}`, without the hidden games. `filter` is a filter's name and `ctrl` a control type, both from `fliperos.library.filtersOf(key)` (leave them out for all the games). `recent` lists the ids of the last games played; `generation` changes whenever the lists change.
 - `fliperos.library.filtersOf(key)`: the filter menu of a system, `{items, present, ctrls}`: all the filters, the ones that have games in this system, and the control types of its games (joystick, lightgun, wheel...). `fliperos.library.filters()` gives only the names of all the filters.
 - `fliperos.library.game(id)`: one game, plus `text`, its history (the start of the arcade-history the scrape saved, or `~/media/texto`).
@@ -238,6 +243,7 @@ The screen is always the same 320x240 page, whatever the tube shows (240p, 480i,
 | `folder` | The subfolder it is in (with Group by folder) |
 | `series` | The series it belongs to |
 | `status` | MAME's emulation status: `good`, `imperfect`, `preliminary` |
+| `dmd` | `true` when the game has a live score for the DMD (an ArcadeDMD scene): the default theme shows a DMD chip on it. Not the same as the `dmd` picture below |
 
 **Media.** `fliperos.library.media(game, kind)` gives the address of a game's picture, video or text, for an `<img>` or `<video>`, or `null` when `art` says the game does not have it. A clone without its own uses its parent's. Each kind has a folder per system, named after the game's file (`~/media/snap/mame/sf2.png`; pictures may be PNG, JPEG, WebP or GIF).
 
@@ -293,6 +299,20 @@ With `game: null` (a home screen, a settings icon, a system without games) the m
 
 With the SONAR on, the game menu has an **ONLINE** tile after PLAY on the games that play online: PARTY, or a DUEL first to N on the games with a versus scoreboard; the Matchmaker opens already playing, waiting for someone, and your page comes back when it closes. The menu's **SONAR** row (FRONTEND OPTIONS) turns it on and off.
 
+### The SONAR
+
+FliperOS asks **TURN ON THE SONAR?** each time the frontend opens on a cabinet with a network, 2 s after `fliperos.ready()` (after the Tab menu closes, if it is open). While the SONAR is on, a notice bar at the bottom of the screen shows when a party opens in one of the person's favourites (or a cabinet on the local network opens one); START held on it joins. FliperOS draws both on its own layer over the page (the bar not while the Tab menu or a FliperOS screen is open), with the same text in every theme: a theme cannot change them or hide them.
+
+**The order at the start.** The question never comes over something the person has to read first. In the default theme the order is: Frontend controls (the first time), the controls guide, then the SONAR question, then the NOW PLAYING of the music. FliperOS's own Frontend controls (`fliperos.menu.controls()`) is waited for by itself. If your theme opens something of its own at the start (its controls guide, a welcome screen), hand FliperOS a promise that resolves when it closes, right after `fliperos.ready()`: `fliperos.sonar.after(guideClosed)`. The question comes only after every promise handed in. Esqueleto does it with its CONTROLS page: `fliperos.sonar.after(openControls())`.
+
+The SONAR in your interface, on a button press (hide it where `boot.radar.available` is false):
+
+- **A button or link:** `await fliperos.sonar.open()` shows FliperOS's question at any time (YES turns it on, NO off) and gives `{on}`.
+- **A toggle:** `await fliperos.sonar.set(on)` turns it on or off at once and gives the new state (`{available, on, ...}`, also in the `radar` event). Draw the toggle as you like; Esqueleto has **SONAR: ON/OFF** at the end of its game menu.
+- **The gloves:** `await fliperos.sonar.marks(key)` gives the system's games that play online, `{id: online id}` (empty with the SONAR off: ask again after it is turned on). Show a glove on them; it is lit when the online id is in `boot.radar.lit`, with `boot.radar.players[online id]` people in it now. The `radar` event brings `lit` and `players` again when they change. FliperOS's glove is `/sys/icon?path=matchmaker/gloves_10.png`; Esqueleto draws its own, with the number of players.
+
+**Without the question at the start.** A theme with a SONAR toggle or button may leave out the question at the start: `fliperos.sonar.startup = false` before `fliperos.ready()`. Only then: the toggle or button must be on a screen the person reaches without knowing about it (the home screen, the game menu, a settings screen), or the person never finds the SONAR. The Tab menu's SONAR row is always there too.
+
 `fliperos.menu.game({game})` is the game menu, for button 1 on a game: the same in every theme (PLAY, FAVOURITE, ACHIEVEMENTS and MORE, with the game's page and its achievements list). When it closes, `r.action` is `"play"` if the game was chosen, and `r.frame` a picture of the menu at that moment: the animation of opening the game is yours (the default theme turns the TV off over its screen and the menu; Esqueleto grows into the picture and goes dark), and then you call `fliperos.launch(id)`. `r.favourite` says the star changed.
 
 Values that fit side by side are shown as chips, the others as one chip with arrows. When the menu closes, `r.refresh` says the games changed (hidden, renamed, deleted, classified: read them again, on `r.keep`), `r.changed` your options that changed (`{key: value}`), `r.frontend` the Frontend options that changed (`clones`, `folders`...), `r.action` the action line chosen and `r.say` a message still running (`[text, seconds]`), to show it yourself. **Theme sounds** and the theme switch come with the menu.
@@ -320,6 +340,8 @@ A theme may use these from the cabinet without bringing its own copy:
 | `fliperos.library.systemLogo(cat)` → `/sys/logo?name=NAME` | The system's written logo, as the classic frontend draws it (a transparent PNG) |
 | `fliperos.library.systemIcon(cat)` → `/sys/icon?path=NAME.png` | The icon of the system's emulator (a PNG); also any picture of FliperOS's `gui/icons`, such as Arcadeflow's genre icons in `metapics/` |
 | `/sys/pad?name=PAD` | The joypad drawing of the controls guide (`fliperos.controls().pad.url`) |
+| `/sys/card?title=TITLE&key=NAME` | The card of a game without a logo, as the classic frontend draws it (the title in its font, the colours picked from `key`, the game's `name`): the default theme's wheel uses it when `art` has no `l` |
+| `/sys/icon?path=matchmaker/gloves_10.png` | The SONAR's glove, for the games that play online (see [The SONAR](#the-sonar)); the default theme draws it grey when nobody is playing |
 | `/fonts/PressStart2P-Regular.ttf`, `/fonts/DejaVuSans-Bold.ttf` | The fonts of the classic frontend, for `@font-face` |
 | `/sdk/pixel/` | The default theme's drawing library: pygame's drawing on a canvas (`pg.js`), the pixel fonts and icons (`assets.js`, `theme.js`), the animated backgrounds, and the whole default frontend drawing (`view.js`) |
 | `/sdk/menu/menu.js` | The Tab menu and the game menu (loaded by `fliperos.menu`, never by hand) |
@@ -341,7 +363,7 @@ FliperOS does the network, the drives and the waiting; the theme shows them. The
 
 - `fliperos.media.devices()` (also `boot.media`, and the `media` event `{devices}` when a disc goes in or out): `[{key, kind, name, model, state, label}]`. `kind` is `cd` or `oscr`; `state` is `disc`, `empty`, `open`, `busy`, `noaccess` or, for the reader, `ready`; `label` is the word to show (DISC, EMPTY...).
 - `fliperos.media.open(key)` reads it, as button 1 on the drive in the classic frontend's PHYSICAL MEDIA row (down from the systems ribbon; Esqueleto opens a DRIVES box from its system banner). Then FliperOS shows the screens: reading the disc, its card (PLAY, EMULATOR, RIP TO FOLDER), the emulator list, the rip.
-- **Boot from media** (Setup > Games > Frontend) opens the theme on the screen that asks for a disc (`medianone`); button 2 goes to the game list.
+- **Boot from media** (Setup > Frontend) opens the theme on the screen that asks for a disc (`medianone`); button 2 goes to the game list.
 
 **FliperOS screens.** While one is open, FliperOS takes the controls (no input reaches the page) and the theme only draws it. `boot.flow` and the `flow` event `{screen}` give it, `null` when none is open; `fliperos.flow.state()` asks for it. Every screen has `kind`, `title`, `lines` (text to show), `buttons` (`["b1:START", "b2:LEAVE"]`) and `progress` (0 to 1, or `null`), enough to show any of them in one simple box; each kind also has its own fields:
 
@@ -395,6 +417,10 @@ What the classic frontend shows, and where a theme gets it. Both themes that com
 | Feature | How |
 | --- | --- |
 | Systems, with their logos and icons | `library.categories()`, `systemLogo()`, `systemIcon()`, `system` facts |
+| The emulator of each system (its icon, name and RetroArch core), the RECOMP tag | `icon`, `emulator`, `recomp` of `categories()` |
+| A game without a logo: its card | `/sys/card` |
+| Gloves on the games that play online, lit with the people playing | `sonar.marks()`, `boot.radar.lit` and `players`, the `radar` event |
+| The DMD chip (a live score for the DMD) | `dmd` of the game |
 | Switching systems, with the marquee following | `left`/`right`, `marquee("logo")` |
 | The game list, by system, filter and control type | `library.games(key, filter, ctrl)`, `filtersOf()` |
 | RECENT and FAVOURITES groups | `recent` of `games()`, `favourite` of each game |
@@ -440,4 +466,4 @@ A theme is code someone else wrote, running on your cabinet. FliperOS closes it 
 
 - The page's errors and `fliperos.log` lines are in `/opt/fliperos/logs/fliperos-ui.log` (the [web panel](Web-panel) shows the logs). The browser's own messages are in `fliperos-ui-shell.log`.
 - A theme that does not call `fliperos.ready()` in 8 seconds, or crashes three times, is skipped until the frontend opens again: the next theme in line opens and a message says why.
-- If the HTML engine itself does not start, the classic frontend opens. **Setup > Games > Frontend > Themes > Engine > Classic** turns the HTML themes off.
+- If the HTML engine itself does not start, the classic frontend opens. **Setup > Frontend > FliperOS frontend > Classic** turns the HTML themes off.

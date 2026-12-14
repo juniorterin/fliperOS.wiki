@@ -10,7 +10,7 @@ On the network cable at home, the [party and net play](Net-play) of the frontend
 ## Opening it
 
 - **Start Matchmaker** in the FliperOS menu (the menu the Setup opens on), right after Start frontend. It goes back to that menu when it closes.
-- Or make it the frontend in **Setup > Games > Frontend**, like Fightcade and the others: then it is what opens at boot.
+- Or make it the frontend in **Setup > Frontend**, like Fightcade and the others: then it is what opens at boot.
 
 It is the same program as the FliperOS frontend, opened in its Matchmaker mode: the choice in the Setup only sets which of the two you land on. From the frontend, the **ONLINE** tile and a held radar notice switch to the Matchmaker inside the same program, without starting another one: the game lists are already read, and after the first time the Matchmaker stays ready in the background (only the connection to the server is made again).
 
@@ -50,7 +50,7 @@ The **lobby** of a game lists who is LOOKING, who is PLAYING (with the score as 
 
 The sonar is the frontend's bridge to the Matchmaker, for casual players who want a simple match online without leaving the [FliperOS frontend](FliperOS-frontend). The frontend asks, every time it opens with the internet (after the controls guide): **TURN ON THE SONAR?** With YES, while you play from the frontend the cabinet is on the Matchmaker's server: whoever is online sees the game you are playing and can come in. Duels by swiping cards, the lobby and the rest are in the Matchmaker itself.
 
-- A party (or a duel) opening in one of your favourites shows a bar at the bottom: **DUEL IN A FAVOURITE** (a game with a scoreboard) or **PARTY IN A FAVOURITE**, with who opened it and the game. In the frontend and over the game (the on-screen menu draws it). **Hold START for 3 seconds**: a line fills up, the game you were playing closes and the Matchmaker opens straight in that party. Back from it, you are in the frontend again.
+- A party (or a duel) opening in one of your favourites shows a bar at the bottom: **DUEL IN A FAVOURITE** (a game with a scoreboard) or **PARTY IN A FAVOURITE**, with who opened it and the game. With few people online the sonar tells you of more than your favourites: up to 10 online, a party in any game you have (**PARTY ONLINE**); up to 29, a game of the same genre as one of your favourites (**FIGHTER PARTY**, for example); from 30 on, only your favourites. In the frontend and over the game (the on-screen menu draws it). **Hold START for 3 seconds**: a line fills up, the game you were playing closes and the Matchmaker opens straight in that party. Back from it, you are in the frontend again.
 - While the sonar is on, a game that plays online has **gloves** on the right in the list (only on the parent's row): grey, or red and blue when someone online is in that game.
 - The game menu has **ONLINE** after PLAY (on the parent and on its clones), with how many are on the sonar in that game. In a game with a scoreboard it asks **PARTY** or **DUEL**; on DUEL, up and down choose the first to (FREE, FT3 to FT15). The Matchmaker opens, joins an open party of that game in the same mode (party, or a duel in the same FT) or opens yours, and you are already playing while you wait. When the match ends, or you close the waiting game, you are back in the frontend.
 - Turn it off or on in **Tab > SONAR**, or in the game with the [on-screen menu](On-screen-menu) (**Sonar**).
