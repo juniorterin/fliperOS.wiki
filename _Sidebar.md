@@ -101,7 +101,8 @@
   - [Controller on the stream](Controller-overlay)
 - [Linked cabinets](Linked-cabinets)
   - [Party and net play](Net-play)
-  - [Matchmaker (online, beta)](Matchmaker)
+  - [Matchmaker (online)](Matchmaker)
+  - [Online connection](Online-connection)
 
 **For developers**
 

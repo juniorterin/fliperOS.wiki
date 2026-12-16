@@ -46,10 +46,11 @@ One folder per emulator, and one per **RetroArch core** in `~/roms/retroarch/<co
 | `cps2recomp` | Capcom CPS-2 and CPS-1: MAME `.zip`, `.7z` or `.rar` sets, nothing else (the `_info.txt` lists the sets) | CPS-2 Recomp, installed when its first game is opened ([More emulators](More-emulators#cps-2-recomp-capcom-cps-2-and-cps-1)) |
 | `copperline` | Commodore Amiga: floppies (`.adf`, `.adz`, `.dms`, `.ipf`), WHDLoad (`.lha`, `.lzh`, `.zip`), `.hdf`, CD32/CDTV discs (`.cue`, `.iso`, `.chd`); Kickstarts in `~/bios/amiga` | Copperline, installed when its first game is opened ([More emulators](More-emulators#copperline-commodore-amiga)) |
 | `amiberry` | Commodore Amiga, the same kinds of files as `copperline` (WHDLoad `.lha`, `.lzh`); Kickstarts in `~/bios/amiga` | Amiberry, installed when its first game is opened ([More emulators](More-emulators#amiberry-commodore-amiga)) |
-| `amigavision` | Not a game folder: AmigaVision's disk images, put there by Setup > Games > Frontend > AmigaVision | Amiberry or Copperline ([More emulators](More-emulators#amigavision-amiga-games-launcher)) |
+| `amigavision` | Not a game folder: AmigaVision's disk images, put there by Setup > Games > Emulators & Games > Copperline (or Amiberry) > AmigaVision; it is a game in their lists | Copperline or Amiberry ([More emulators](More-emulators#amigavision-amiga-games-launcher)) |
 | `dreamcast` | `.gdi`, `.cdi`, `.chd` | Flycast |
 | `ps1` | `.cue`, `.chd`, `.pbp`, `.m3u` (they open once DuckStation is installed) | DuckStation |
 | `ps2` | `.iso`, `.chd`, `.cso` | PCSX2 |
+| `psp` | PSP: UMD images (`.iso`, `.cso`, `.chd`), PSN games and homebrew (`.pbp`, `.elf`); no BIOS | PPSSPP, installed when its first game is opened ([More emulators](More-emulators#ppsspp-playstation-portable)) |
 | `namco2x6` | Namco System 246/256 games | PCSX2x6 ([Emulators](Namco-246-256)) |
 | `dolphin` | GameCube and Wii (`.iso`, `.rvz`, `.wbfs`) | Dolphin |
 | `openbor/Paks` | OpenBOR games (`.pak`). `openbor` is a shortcut to `retroarch/anybor`, the folder of the AnyBOR core | The AnyBOR core of RetroArch, installed when its first game is opened ([OpenBOR](OpenBOR)) |

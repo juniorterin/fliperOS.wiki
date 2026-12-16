@@ -6,7 +6,7 @@ The media is **installation-only** and follows the GroovyArcade flow: a boot men
 
 The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the cabinet, and a text menu made with [Gum](https://github.com/charmbracelet/gum) over SSH, both in the **Dracula** theme and drawn for the tube.
 
-> In development: 0.33 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT, and updates keep coming between versions.
+> In development: 0.35 is tested in a VM (QEMU) and on a cabinet with a 15 kHz CRT, and updates keep coming between versions.
 
 [![Telegram group](https://img.shields.io/badge/Telegram-join%20the%20group-26A5E4?logo=telegram&logoColor=white)](https://t.me/fliperos15khz) [![Discord server](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/cTmuAKZnht) Questions, photos of your cabinet and help from other users (on Discord, messages are translated between Portuguese, English, Spanish and Italian). Each release is posted in both, with pictures and how the new features work.
 
@@ -133,7 +133,8 @@ The Setup is **`fliperos-setup`**, written in Bash: a graphical carousel on the 
 | [Controller on the stream](Controller-overlay) | Your stick and buttons lighting up on the live stream, as a page for OBS, restyled in the panel with a live CSS editor |
 | [Linked cabinets](Linked-cabinets) | The games that link several machines (Daytona, the Tournament Battle, Scud Race and more): cabinets, players, screens, master and slave, each emulator |
 | [Party and net play](Net-play) | More players than one cabinet's controls: RetroArch net play, Flycast GGPO, GroovyMAME lockstep, Dolphin |
-| [Matchmaker](Matchmaker) | Online play, in beta: duel cards, open parties, GroovyMAME rollback, Flycast GGPO with Dreamcast, the game copied from the other cabinet, FairPlay |
+| [Matchmaker](Matchmaker) | Online play: duel cards, open parties, GroovyMAME rollback, Flycast GGPO with Dreamcast, the game copied from the other cabinet, FairPlay |
+| [Online connection](Online-connection) | A direct path more often: CGNAT, IPv6 on the router, UDP port 51888, cable |
 
 ## For developers
 
