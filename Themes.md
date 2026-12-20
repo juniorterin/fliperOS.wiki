@@ -118,7 +118,7 @@ To share it, zip the folder. The zip may have `theme.json` at the top or everyth
 | `name`, `version`, `author` | Shown in the Setup and the web panel. |
 | `api` | The SDK version the theme was written for. Today it is `1`. A newer number is refused until the cabinet is updated. |
 | `parts` | The pages of the theme: `frontend` and `matchmaker` (the [FliperOS Matchmaker](#the-matchmaker-part)). A theme without the `matchmaker` page opens the default theme's one there. The Setup menu always looks the same. |
-| `screen` | `320x240` (default): the page is 320x240 and the cabinet scales it to the tube with sharp pixels. `native`: the page is the size of the screen mode. |
+| `screen` | `320x240` (default): the page is 320x240 and the cabinet scales it to the tube with sharp pixels. `fit`: the same on the tube and on a vertical monitor, but on a flat LED or LCD screen (Video Setup) the page is 240 lines high (270 on a 1080 screen) and as wide as the screen at that scale, from 240 to 640 pixels (480x270 on a 1920x1080 TV, 426x240 on 720p or 4K), scaled up by a whole number with sharp pixels; `boot.screen.fit` says so and `boot.screen.width`/`height` give the size. `native`: the page is the size of the screen mode. |
 | `vertical` | `true` if the theme also works on a [vertical monitor](Monitors), where the page is 240x320. Without it, a vertical cabinet opens a theme that does (Esqueleto). |
 | `sounds` | Your sounds for the events `move`, `enter`, `back`, `open`, `close` and `alert`. With the theme's **Theme sounds** option on (the default) they play instead of the frontend sounds, at the volume set in Frontend sounds. |
 | `music` | Background music: with **Theme sounds** on, the folder of these files plays instead of the frontend music. |
@@ -180,11 +180,12 @@ fliperos.input.on(ev => {
 | `api` | The SDK version of the cabinet (`1`) |
 | `part` | `frontend` |
 | `theme` | `{id, name, version, settings}`: `settings` is what the theme saved with `fliperos.settings.set` |
-| `screen` | `{width, height, vertical, orientation, native}`: 320x240, or 240x320 on a vertical monitor (`orientation` says which way it turns); `native` when theme.json asks for `"screen": "native"` |
+| `screen` | `{width, height, vertical, orientation, native, fit}`: 320x240, or 240x320 on a vertical monitor (`orientation` says which way it turns); `native` when theme.json asks for `"screen": "native"`; `fit` when theme.json asks for `"screen": "fit"` and the screen is a flat one, and then `width` and `height` are the page's size (480x270 on a 1920x1080 TV) |
 | `lang` | The language of the cabinet (`en`, `pt`...) |
 | `version` | The FliperOS version |
 | `state` | What the theme saved before the last game (see below) |
 | `returned` | The id of the game that just closed, or `null` |
+| `problem` | Why the last game did not open, or `null`: given once. FliperOS draws the window with the reason and a QR code for the log over any theme, as soon as the page is back, so a theme has nothing to do with it |
 | `first` | `true` on the first page of this frontend session, `false` when coming back from a game: the default theme shows the controls guide only then |
 | `radar` | The SONAR, FliperOS's online radar (the frontend's bridge to the Matchmaker): `available`, `on`, `lit` (the online ids of the games someone is playing online now), `players` (`{online id: people playing it now}`, for the lit ones), `notice` (a party opened in one of the person's favourites, or `null`) and `local` (a party opened by a cabinet on the local network, or `null`); the `radar` event brings it again when it changes. FliperOS asks the question and draws the notice bar over any theme (see [The SONAR](#the-sonar)); FliperOS reads START held on the notice and opens the Matchmaker in that party. The gloves on the games that play online are the theme's: `fliperos.sonar.marks()` |
 | `controls_first` | `true` until the person has gone through **Frontend controls** once: the default theme opens it (`fliperos.menu.controls()`) before the guide, the first time, as the classic frontend does |
@@ -216,6 +217,8 @@ The screen is always the same 320x240 page, whatever the tube shows (240p, 480i,
 
 `fliperos.input.held("b1")` says for how many seconds a button has been held (or `null`). `fliperos.input.off(fn)` stops a function from getting them. `fliperos.input.repeat` holds the numbers of the repeat (`{first: 0.4, rate0: 6, rate1: 30, fast: 3}`: it starts after `first` seconds, at `rate0` a second, faster up to `rate1` at `fast` seconds; the same as the classic frontend), for a theme that repeats by itself. `fliperos.input.text(true)` turns typing on: the keyboard's letters come as `char:X`. `fliperos.input.press("down")` fakes a press on your page only, to try the theme in a PC browser without the cabinet's controls. Holding Esc on a keyboard for 3 seconds always closes the frontend, whatever the theme does.
 
+**A mouse.** A USB mouse on the cabinet needs nothing from the theme: its left button comes as `b1`, the right one as `b2` and the wheel as `up` and `down`, the same actions as the controls, in every theme and in FliperOS's own screens. FliperOS draws its arrow over the page, at the page's pixel size: it shows when the mouse moves and hides after 3 seconds still, or at a button of the controls. Where the arrow is, the page gets a `mousemove` event (`clientX` and `clientY` in page pixels): use it to pick what is under the arrow, as the default theme does with the games of its list and its grid (the click then plays the one picked).
+
 ### The games
 
 - `fliperos.library.categories(kind)`: the systems, `[{key, name, arcade, kind, group, platform, count, icon, logo, logo_key, system, emulator, recomp}]`. `kind` is the tab the system is under (`arcade`, `console` or `computer`) and `group` is `true` on an ALL tile, all of a tab's systems together (it comes first, only when the tab has two or more). Leave `kind` out for the ALL tab (every system); `"arcade"`, `"console"` or `"computer"` give one tab, and `"every"` gives every system with every tab's ALL tile. `fliperos.library.kinds()` gives the tabs, `[[kind, label, icon]]` with `all` first, or `[]` when every system is of one kind: the default theme draws them above its ribbon. `key` is the system's folder (`mame`, `batocera/snes`...), `count` its number of games (`null` until it was counted once), `icon` the name of its emulator's icon (`null` when FliperOS has none for it: draw your own or nothing) and `logo` the name of its written logo (both drawn by FliperOS: see [FliperOS pictures](#fliperos-pictures-fonts-and-libraries)); `logo_key` is the default theme's own logo file for it, only for that theme. `emulator` is the program that opens its games, `{key, name, core}`: `{key: "retroarch", name: "RetroArch", core: "snes9x"}`, `{key: "groovymame", name: "GroovyMAME", core: null}` (`core` only for RetroArch; `null` for a group of your own games or a program FliperOS does not know). `recomp` is `true` for a system whose games are recompiled to native code rather than emulated (Neo Geo Launcher, CPS-2 Recomp): the default theme puts a RECOMP tag on its tile. `system` is what FliperOS knows about it (`null` for a group of your own games): `type` (`arcade`, `console`, `computer`, `handheld`, `pinball`, `collection`, `other`), `maker` (who made the hardware), `year`, `label` (its full name), `short`, `display` (`crt` or `lcd`), `resolution`, `vertical`, `media` (`rom`, `disc`, `folder`, `file`), `control` and `controllers`. Esqueleto's `js/catalog.js` and README show what a theme can make of it: kinds of system, its own logos, every tag of a game, logos for the companies.
@@ -238,12 +241,39 @@ The screen is always the same 320x240 page, whatever the tube shows (240p, 480i,
 | `year`, `manufacturer` | When known. `manufacturer` may name several companies: `Capcom / Sega` |
 | `players`, `buttons`, `control` | From MAME's lists and the ROM packs: `2P SIM`, `6`, `joystick (8-way)`, `lightgun`... |
 | `category` | The genre, `Fighter / Versus` (genre / subgenre) |
-| `cloneof` | The parent's `name`, for a clone |
+| `cloneof` | For a clone, the `name` of its parent (the main set); empty for a parent. See [Clones and their parent](#clones-and-their-parent) |
+| `rating` | The rating from the scraper, `"0"` to `"100"` as text (the default theme draws it as 0 to 5 stars: divide by 20); empty when the game has none |
 | `rotation` | `90` or `270` for a vertical game |
 | `folder` | The subfolder it is in (with Group by folder) |
 | `series` | The series it belongs to |
 | `status` | MAME's emulation status: `good`, `imperfect`, `preliminary` |
 | `dmd` | `true` when the game has a live score for the DMD (an ArcadeDMD scene): the default theme shows a DMD chip on it. Not the same as the `dmd` picture below |
+
+#### Clones and their parent
+
+FliperOS knows which game is the parent (the main set) of each clone, so a theme does not need a list of its own: `cloneof` holds the parent's `name` (`sf2ce` → `sf2`). For arcade systems it comes from MAME's lists; for consoles and computers the versions of one game (regions, revisions) get it too, with one version as the parent. Pictures and videos already fall back to the parent's (below).
+
+What FliperOS leaves to the theme:
+
+- **Grouping.** `games()` gives every game on its own row, parents and clones mixed. Putting the clones under their parent, or in a versions dialog, is the theme's work.
+- **Show clones.** `games()` gives the clones whatever the person chose in Frontend options. Read `boot.frontend.clones` (and `r.frontend.clones` when the Tab menu closes) and leave them out yourself when it is `false`.
+- **A clone without its parent.** A ROM folder may hold `sf2ce` without `sf2`. Treat a game as a clone only when its parent is in the same list, or it disappears. FliperOS does the same in the classic frontend and in a system's game count, which counts the parents only.
+
+```js
+const { items } = await fliperos.library.games(key);
+const byName = new Map(items.map(g => [g.name, g]));
+const isClone = g => g.cloneof && g.cloneof !== g.name && byName.has(g.cloneof);
+const clonesOf = new Map();          // parent name -> [its clones]
+for (const g of items) if (isClone(g)) {
+  if (!clonesOf.has(g.cloneof)) clonesOf.set(g.cloneof, []);
+  clonesOf.get(g.cloneof).push(g);
+}
+const showClones = boot.frontend.clones !== false;
+const rows = items.filter(g => !isClone(g))
+  .map(g => ({ game: g, clones: showClones ? clonesOf.get(g.name) || [] : [] }));
+```
+
+Esqueleto does this in `js/data.js` (the clones under their parent in LIST) and `js/boxes.js` (a versions box in TILES and SHOWCASE).
 
 **Media.** `fliperos.library.media(game, kind)` gives the address of a game's picture, video or text, for an `<img>` or `<video>`, or `null` when `art` says the game does not have it. A clone without its own uses its parent's. Each kind has a folder per system, named after the game's file (`~/media/snap/mame/sf2.png`; pictures may be PNG, JPEG, WebP or GIF).
 
@@ -379,7 +409,8 @@ FliperOS does the network, the drives and the waiting; the theme shows them. The
 | `mediarip` | The rip (or the cartridge dump) | `head`, `dest`, `step`, `done`, `total`, `play`, `oscr` |
 | `medianone` | Boot from media without a disc | `device`, `msg`, `sub`, `bad`, `cart`, `inserted` |
 | `storage` | A new disk: use it for the games? | `stage` (`ask`, `work`, `done`, `later`), `sel`, `disk`, `batocera`, `ok` |
-| `confirm` | FliperOS's own question before something that cannot be undone (deleting a game): YES or NO, NO chosen | `stage` (`ask`), `sel`; the same fields as `storage`, so a theme that draws the new disk's question draws this one |
+| `confirm` | FliperOS's own question before something that cannot be undone (deleting a game): YES or NO, NO chosen | `stage` (`ask`), `sel`; the same fields as `storage`, so a theme that draws the new disk's question draws this one. Before deleting a game also `delete` `{title, files, clone}`: the game, its files (names) and `true` when it is a clone of a merged set and its parent goes, with every clone. It is the only question: the game menu of `fliperos.menu.game` and `fliperos.menu.open` does not ask before it |
+| `netcheck` | Something online could not reach the internet: the SONAR turning on (the internet and the Matchmaker server checked first, as the Matchmaker does), the SONAR's connection lost for 30 s, or a download (emulator, core, Wine, game key) or the achievements list that failed for lack of network. While `checking`, CONNECTING; then TRY AGAIN or BACK, TRY AGAIN chosen | `checking`, `what` (THE SONAR...), `net` (`internet`, `server`, `timeout`, `lost`), `sel`, `text`, `hint`, `choices`; `lines` is `text` + `hint` |
 
 Every screen also has `boot` (`true` in the boot from media). `fliperos.flow.act(action)` presses a button in the open screen: only for trying a theme in a PC browser, where `fliperos.input.press` reaches the page; on the cabinet the buttons of these screens come only from the controller. The default theme draws each screen as the classic frontend does (`/sdk/pixel/view.js`, `draw_flow_screen`); Esqueleto shows them in one HTML box (`js/link.js`, `drawFlow`).
 
@@ -424,7 +455,7 @@ What the classic frontend shows, and where a theme gets it. Both themes that com
 | Switching systems, with the marquee following | `left`/`right`, `marquee("logo")` |
 | The game list, by system, filter and control type | `library.games(key, filter, ctrl)`, `filtersOf()` |
 | RECENT and FAVOURITES groups | `recent` of `games()`, `favourite` of each game |
-| Clones under their parent, a versions dialog | `cloneof`; `boot.frontend.clones` (show them or not) |
+| Clones under their parent, a versions dialog | `cloneof` (the parent is known, the grouping is yours: [Clones and their parent](#clones-and-their-parent)); `boot.frontend.clones` (show them or not) |
 | Folders (Group by folder) | `folder`; `boot.frontend.folders` |
 | Hidden games | left out of `games()` already; hiding is in the Tab menu |
 | Views (list, full screen, grid...) and their transitions | your own, in Theme options (`menu.open` `options`) |
